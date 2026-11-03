@@ -16,3 +16,11 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Test
         run: pytest
+      - name: Launcher checks
+        run: |
+          bash -n start-hive.sh
+          bash -n stop-hive.sh
+          bash -n kill-hive.sh
+          bash -n unkill-hive.sh
+          bash start-hive.sh --check
+          bash start-hive.sh --dry-run

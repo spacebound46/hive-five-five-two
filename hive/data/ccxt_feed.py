@@ -106,7 +106,13 @@ def fetch_order_book(venue: str, symbol: str, *, limit: int = 50, exchange=None)
 def save_cache(frame: pd.DataFrame, path: str | Path) -> Path:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    out = frame.reset_index()
+    out = frame.copy()
+    if isinstance(out.index, pd.DatetimeIndex):
+        out.index.name = "timestamp"
+        out = out.reset_index()
+    elif "timestamp" not in out.columns:
+        out = out.reset_index()
+        out = out.rename(columns={out.columns[0]: "timestamp"})
     out["timestamp"] = pd.to_datetime(out["timestamp"], utc=True).map(lambda ts: ts.isoformat())
     out.to_csv(destination, index=False)
     return destination

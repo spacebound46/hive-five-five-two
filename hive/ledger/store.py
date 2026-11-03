@@ -100,6 +100,8 @@ class Store:
         self.conn = sqlite3.connect(self.path, check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         with self._lock:
+            self.conn.execute("PRAGMA busy_timeout=5000")
+            self.conn.execute("PRAGMA journal_mode=WAL")
             self.conn.executescript(SCHEMA)
             self.conn.execute(
                 "INSERT INTO control(key, value) VALUES('killswitch', '0') ON CONFLICT(key) DO NOTHING"

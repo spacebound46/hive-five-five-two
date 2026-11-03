@@ -60,3 +60,7 @@ htmlcov/
 # OS
 .DS_Store
 Thumbs.db
+
+# Local paper session
+logs/
+.hive/

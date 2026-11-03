@@ -34,10 +34,16 @@ def main(argv: list[str] | None = None) -> int:
     paper = sub.add_parser("paper", help="Paper-trade a replay or one public-data step")
     paper.add_argument("--replay", type=Path, help="CSV to replay through the backtest engine")
     paper.add_argument("--symbol", default="BTC/USD")
+    paper.add_argument("--symbols", default="", help="Comma-separated symbols for --loop")
     paper.add_argument("--timeframe", default="1h", choices=("1h", "4h"))
     paper.add_argument("--market", default="crypto", choices=("crypto", "equity"))
     paper.add_argument("--venue", default="coinbaseexchange")
     paper.add_argument("--once", action="store_true", help="Fetch the latest closed bars and decide once")
+    paper.add_argument("--loop", action="store_true", help="Keep paper-trading each new closed bar")
+    paper.add_argument("--buffer", type=float, default=15.0, help="Seconds to wait after a bar closes")
+    paper.add_argument("--cache", type=Path, default=Path("data/cache"))
+    paper.add_argument("--log-dir", type=Path, default=Path("logs"))
+    paper.add_argument("--max-cycles", type=int, default=None, help="Stop after N bars (tests and smoke runs)")
     paper.add_argument("--cash", type=float, default=100_000.0)
     paper.add_argument("--ledger", type=Path, default=Path("data/ledger.sqlite"))
     paper.add_argument("--kill", action="store_true", help="Set the manual killswitch before the step")
@@ -175,6 +181,23 @@ def _walk(args) -> int:
 
 
 def _paper(args) -> int:
+    if args.loop:
+        if args.kill:
+            Store(args.ledger).set_killswitch(True)
+        from hive.paper.loop import run_paper_loop
+
+        symbols = [part.strip() for part in (args.symbols or args.symbol).split(",") if part.strip()]
+        return run_paper_loop(
+            ledger=args.ledger,
+            symbols=symbols,
+            timeframe=args.timeframe,
+            venue=args.venue,
+            cache=args.cache,
+            log_dir=args.log_dir,
+            cash=args.cash,
+            buffer=args.buffer,
+            max_cycles=args.max_cycles,
+        )
     store = Store(args.ledger)
     if args.kill:
         store.set_killswitch(True)
@@ -252,6 +275,11 @@ def _serve(args) -> int:
     from hive.api.app import create_app
 
     demo = args.demo or args.ledger is None
+    if not demo:
+        print(
+            f"Hive paper ledger {args.ledger} (read-only). "
+            f"Candles from {args.cache}/{args.venue}. No live orders."
+        )
     app = create_app(
         None if demo else str(args.ledger),
         demo=demo,

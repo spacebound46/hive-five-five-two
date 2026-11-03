@@ -2,6 +2,8 @@
 
 Paper-only research engine for Mae's multi-AI crypto process. Backtests and paper trading go through one package, `hive/`. The engine does not place live orders and does not read exchange API keys.
 
+To run the paper desk on your own computer, follow [docs/RUN_HIVE.md](docs/RUN_HIVE.md). On Windows, double-click `start-hive.bat`. On macOS or Linux, run `./start-hive.sh`.
+
 `backtest.py` and `strategy_backtester.py` are **deprecated**. They remain in the tree as history. Do not use them for new results: they fill on the signal bar's close and count slippage twice. The replacement is `hive backtest`.
 
 Research notes and the preserved uploads are indexed in [docs/HIVE_REVIEW.md](docs/HIVE_REVIEW.md) and [INVENTORY.md](INVENTORY.md). `sources/` and `archive/` are read-only history.
@@ -41,6 +43,20 @@ Read-only API on the seeded demo ledger (no market data required):
 ```bash
 hive serve --demo
 ```
+
+The real paper ledger, with candles from the `hive data pull` cache:
+
+```bash
+hive serve --ledger data/ledger.sqlite
+```
+
+Leave that running, and in another terminal keep the paper book updated after every closed hour:
+
+```bash
+hive paper --loop --symbols BTC/USD,ETH/USD,SOL/USD --timeframe 1h --venue coinbaseexchange --ledger data/ledger.sqlite
+```
+
+That loop is paper-only. It does not read API keys. Notes go to `logs/paper.log`. Pause new trades with `hive kill --ledger data/ledger.sqlite`.
 
 The process binds to `127.0.0.1:8000`. Endpoint shapes are in [docs/API.md](docs/API.md). The dashboard in [`dashboard/`](dashboard/README.md) reads that API (`VITE_HIVE_MODE=live`) or a seeded copy of the same JSON. The Phase 1 numbers are in [docs/PHASE1_RESULTS.md](docs/PHASE1_RESULTS.md) and `results/phase1/summary.json`.
 
