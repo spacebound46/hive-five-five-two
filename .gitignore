@@ -7,6 +7,10 @@ plots/
 !sources/**/data/
 !sources/**/data/**
 
+# The engine package has a hive/data module. Cached candles stay under data/.
+!hive/data/
+!hive/data/**
+
 # Python
 __pycache__/
 *.py[cod]
