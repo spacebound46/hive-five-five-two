@@ -1,0 +1,238 @@
+# Hive ledger API
+
+Read-only JSON for a separate dashboard. The process does not accept orders. `POST`, `PUT`, and `DELETE` are not implemented and return 405.
+
+```bash
+hive serve --demo
+```
+
+Default bind is `127.0.0.1:8000`. `--demo` (also the default when `--ledger` is omitted) loads an in-memory sample so the dashboard has rows without a feed. `--ledger path.sqlite` serves a real ledger from `hive backtest`, `hive walkforward`, or `hive paper`.
+
+CORS allows GET from any origin because the payload is a local research ledger. Do not expose the port past localhost.
+
+Every list endpoint takes an optional `run_id`. Omit it to use the latest run. An unknown id returns 404.
+
+## Endpoints
+
+| Method | Path | Body |
+|---|---|---|
+| GET | `/api/v1/health` | Liveness and the paper-only flag |
+| GET | `/api/v1/meta` | Same, plus service name and version |
+| GET | `/api/v1/runs` | Run registry |
+| GET | `/api/v1/equity` | Equity and buy-and-hold marks |
+| GET | `/api/v1/trades` | Closed trades, including MAE/MFE |
+| GET | `/api/v1/orders` | Filled paper orders |
+| GET | `/api/v1/positions` | Open positions |
+| GET | `/api/v1/votes/latest` | Latest bar of votes, one row per voter |
+| GET | `/api/v1/consensus/latest` | Latest agreement |
+| GET | `/api/v1/risk` | Killswitch, halt, recent risk events |
+| GET | `/api/v1/indicators/{symbol}` | Latest indicator values. The symbol may contain a slash (`BTC/USD`) |
+| GET | `/api/v1/benchmark` | Strategy and buy-and-hold returns for the run |
+| GET | `/api/v1/snapshot` | One payload of the pieces above |
+| GET | `/api/v1/stream` | Server-sent events. Each event is `event: snapshot` and a JSON `data` line with the snapshot |
+| WS | `/api/v1/ws` | The same snapshot, pushed on connect and again every 15 seconds |
+
+## Shapes
+
+`GET /api/v1/health`
+
+```json
+{"ok": true, "mode": "demo", "paper_only": true, "live_orders_enabled": false}
+```
+
+`mode` is `demo` or `ledger`.
+
+`GET /api/v1/runs`
+
+```json
+{
+  "runs": [
+    {
+      "id": 1,
+      "created_at": "2026-11-03T22:00:00+00:00",
+      "kind": "demo",
+      "symbol": "BTC/USD",
+      "timeframe": "1h",
+      "venue": "demo",
+      "cost_mode": "base",
+      "split": "demo",
+      "params": {"profile": "mae", "paper_only": true, "min_agreement": 0.6},
+      "metrics": {"total_return": 0.012, "buy_hold_price_return": 0.034, "trades": 1},
+      "notes": "Demo ledger for the dashboard. Numbers are illustrative.",
+      "data_sha256": null
+    }
+  ]
+}
+```
+
+`kind` is `backtest`, `walkforward`, `paper_replay`, or `demo`. `split` is `full`, `train`, `validation`, `test`, `walkforward_oos`, or `demo`.
+
+`GET /api/v1/equity`
+
+```json
+{
+  "run_id": 1,
+  "equity": [
+    {"ts": "2026-10-01T00:00:00+00:00", "equity": 100000.0, "benchmark": 100000.0}
+  ]
+}
+```
+
+`GET /api/v1/trades`
+
+```json
+{
+  "run_id": 1,
+  "trades": [
+    {
+      "id": 1,
+      "run_id": 1,
+      "symbol": "BTC/USD",
+      "entry_time": "2026-10-01T00:00:00+00:00",
+      "exit_time": "2026-10-02T00:00:00+00:00",
+      "entry_price": 60000.0,
+      "exit_price": 60600.0,
+      "qty": 0.05,
+      "pnl": 28.5,
+      "return_pct": 0.0095,
+      "reason": "time",
+      "mae_price": -120.0,
+      "mfe_price": 700.0,
+      "mae_r": -0.5,
+      "mfe_r": 2.9,
+      "bars_held": 24
+    }
+  ]
+}
+```
+
+`mae_price` is negative when price traded below the entry. `mae_r` divides that by the initial stop distance.
+
+`GET /api/v1/orders`
+
+```json
+{
+  "run_id": 1,
+  "orders": [
+    {
+      "id": 1, "run_id": 1, "ts": "2026-10-03T00:00:00+00:00",
+      "symbol": "BTC/USD", "side": "buy", "qty": 0.04, "price": 61050.0,
+      "fee": 0.73, "slippage": 0.0002, "reason": "entry", "status": "filled"
+    }
+  ]
+}
+```
+
+`status` is `filled`. Rejected intents are risk events, not orders. Nothing here is sent to an exchange.
+
+`GET /api/v1/positions`
+
+```json
+{
+  "run_id": 1,
+  "positions": [
+    {
+      "id": 1, "run_id": 1, "symbol": "BTC/USD", "qty": 0.04,
+      "entry_price": 61050.0, "entry_time": "2026-10-03T00:00:00+00:00",
+      "stop": 59800.0, "target": null, "status": "open"
+    }
+  ]
+}
+```
+
+`GET /api/v1/votes/latest`
+
+```json
+{
+  "run_id": 1,
+  "votes": [
+    {
+      "id": 1, "run_id": 1, "ts": "2026-10-04T00:00:00+00:00",
+      "symbol": "BTC/USD", "voter": "trend", "owner": "manus", "role": "orchestrator",
+      "direction": "long", "weight": 1.0, "strength": 1.0,
+      "reason": "EMA50 above EMA200 and close above EMA50", "participates": 1
+    }
+  ]
+}
+```
+
+`owner` is `manus`, `claude`, `cursor`, `copilot`, `grok`, or `kronos`. `participates` is 0 when `weight` is 0. Those votes are logged and left out of the agreement math.
+
+`GET /api/v1/consensus/latest`
+
+```json
+{
+  "run_id": 1,
+  "consensus": {
+    "id": 1, "run_id": 1, "ts": "2026-10-04T00:00:00+00:00",
+    "symbol": "BTC/USD", "direction": "long", "agreement": 0.6666667, "threshold": 0.6
+  }
+}
+```
+
+`direction` is `long` or `flat`. The engine does not open shorts.
+
+`GET /api/v1/risk`
+
+```json
+{
+  "killswitch": false,
+  "daily_loss_halt": false,
+  "halt_limit": 0.03,
+  "paper_only": true,
+  "live_orders_enabled": false,
+  "latest_events": [],
+  "run_id": 1
+}
+```
+
+The killswitch is changed with `hive kill` / `hive unkill`, not with this API.
+
+`GET /api/v1/indicators/BTC/USD`
+
+```json
+{
+  "run_id": 1,
+  "symbol": "BTC/USD",
+  "indicators": [
+    {"ts": "2026-10-04T00:00:00+00:00", "symbol": "BTC/USD", "name": "rsi", "value": 58.0}
+  ]
+}
+```
+
+`GET /api/v1/benchmark`
+
+```json
+{
+  "run_id": 1,
+  "benchmark": {
+    "buy_hold_price_return": 0.034,
+    "buy_hold_net_return": null,
+    "buy_hold_final_equity": null,
+    "excess_vs_buy_hold_price": null,
+    "excess_vs_buy_hold_net": null,
+    "total_return": 0.012,
+    "final_equity": null
+  }
+}
+```
+
+Real backtest runs fill the nulls. `buy_hold_price_return` is last close over first close, minus one. `buy_hold_net_return` buys the first open and sells the last close with the same commission and one slippage adjustment.
+
+`GET /api/v1/snapshot` returns:
+
+```json
+{
+  "meta": {"mode": "demo", "paper_only": true, "live_orders_enabled": false},
+  "run": {},
+  "equity": [],
+  "trades": [],
+  "open_positions": [],
+  "votes": [],
+  "consensus": {},
+  "risk": {},
+  "indicators": []
+}
+```
+
+The SSE stream and the websocket send that same object. Non-finite floats are JSON `null`.
