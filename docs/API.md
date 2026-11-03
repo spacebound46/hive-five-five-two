@@ -6,7 +6,15 @@ Read-only JSON for a separate dashboard. The process does not accept orders. `PO
 hive serve --demo
 ```
 
-Default bind is `127.0.0.1:8000`. `--demo` (also the default when `--ledger` is omitted) loads an in-memory sample so the dashboard has rows without a feed. `--ledger path.sqlite` serves a real ledger from `hive backtest`, `hive walkforward`, or `hive paper`.
+Default bind is `127.0.0.1:8000`. `--demo` (also the default when `--ledger` is omitted) loads an in-memory sample so the dashboard has rows without a feed.
+
+The real paper book is:
+
+```bash
+hive serve --ledger data/ledger.sqlite
+```
+
+That file is created the first time if it is missing. The API stays read-only. Candles come from the cache written by `hive data pull`, under `data/cache/<venue>/` (default venue `coinbaseexchange`, so `data/cache/coinbaseexchange/BTC_USD_1h.csv`). A symbol that has not been downloaded returns 404. Pass `--cache` and `--venue` if the files live somewhere else. Nothing in this process reads an exchange API key.
 
 CORS allows GET from any origin because the payload is a local research ledger. Do not expose the port past localhost.
 
