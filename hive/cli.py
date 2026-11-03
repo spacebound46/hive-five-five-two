@@ -53,6 +53,8 @@ def main(argv: list[str] | None = None) -> int:
     serve = sub.add_parser("serve", help="Read-only ledger API")
     serve.add_argument("--ledger", type=Path)
     serve.add_argument("--demo", action="store_true", help="Serve the seeded sample ledger")
+    serve.add_argument("--cache", type=Path, default=Path("data/cache"), help="OHLCV cache from hive data pull")
+    serve.add_argument("--venue", default="coinbaseexchange", help="Venue folder inside the candle cache")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", type=int, default=8000)
 
@@ -250,6 +252,11 @@ def _serve(args) -> int:
     from hive.api.app import create_app
 
     demo = args.demo or args.ledger is None
-    app = create_app(None if demo else str(args.ledger), demo=demo)
+    app = create_app(
+        None if demo else str(args.ledger),
+        demo=demo,
+        cache=str(args.cache),
+        venue=args.venue,
+    )
     uvicorn.run(app, host=args.host, port=args.port)
     return 0

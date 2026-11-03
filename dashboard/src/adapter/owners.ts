@@ -12,8 +12,39 @@ export interface OwnerCell {
   direction: string;
   strength: number;
   probation: boolean;
+  /** Vibe and Jarvis sit outside the ring. They are not votes and never enter the agreement. */
+  crew: boolean;
   reason: string;
 }
+
+const CREW: readonly OwnerCell[] = [
+  {
+    owner: 'vibe',
+    name: 'Vibe',
+    title: 'Look',
+    role: 'design',
+    votes: [],
+    weight: 0,
+    direction: 'crew',
+    strength: 0,
+    probation: false,
+    crew: true,
+    reason: 'Design. Not a voter. This cell never touches the consensus math.',
+  },
+  {
+    owner: 'jarvis',
+    name: 'Jarvis',
+    title: 'Chief',
+    role: 'chief of staff',
+    votes: [],
+    weight: 0,
+    direction: 'crew',
+    strength: 0,
+    probation: false,
+    crew: true,
+    reason: 'Chief of staff. Not a voter. This cell never touches the consensus math.',
+  },
+];
 
 const MARK: Record<string, { name: string; title: string }> = {
   manus: { name: 'Manus', title: 'Maestro' },
@@ -30,7 +61,7 @@ export function ownerCells(votes: readonly Vote[]): OwnerCell[] {
   for (const vote of votes) {
     if (!owners.includes(vote.owner)) owners.push(vote.owner);
   }
-  return owners.map((owner) => {
+  const voting = owners.map((owner) => {
     const rows = votes.filter((vote) => vote.owner === owner);
     const active = rows.filter((vote) => Number(vote.participates) > 0 && vote.weight > 0);
     const weight = active.reduce((sum, vote) => sum + vote.weight, 0);
@@ -49,9 +80,11 @@ export function ownerCells(votes: readonly Vote[]): OwnerCell[] {
       direction,
       strength,
       probation: weight <= 0,
+      crew: false,
       reason,
     };
   });
+  return [...voting, ...CREW];
 }
 
 export function isKnownOwner(owner: string): owner is OwnerId {

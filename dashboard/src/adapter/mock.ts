@@ -1,5 +1,6 @@
-import type { Benchmark, HiveDesk, Order, RiskEvent, Run, Snapshot, Trade, Vote } from '../types/hive';
+import type { Benchmark, CandleBar, CandleMarker, HiveDesk, Order, RiskEvent, Run, Snapshot, Trade, Vote } from '../types/hive';
 import { agreementOf } from './agreement';
+import { candleChart } from './overlays';
 import { curveStats } from './metrics';
 import { mulberry32 } from './prng';
 
@@ -21,23 +22,36 @@ function round(value: number, digits: number): number {
   return Math.round(value * scale) / scale;
 }
 
-interface Bar {
-  ts: string;
-  close: number;
-}
+interface Bar extends CandleBar {}
 
-function prices(): Bar[] {
-  const rand = mulberry32(552);
+function synth(seed: number, startPrice: number, vol: number): Bar[] {
+  const rand = mulberry32(seed);
+  const wick = mulberry32(seed + 17);
   const out: Bar[] = [];
-  let price = 61240;
+  let price = startPrice;
   for (let i = 0; i < BARS; i += 1) {
     const t = i / (BARS - 1);
     const drift = t < 0.35 ? 0.0009 : t < 0.55 ? -0.0016 : 0.0007;
-    const shock = (rand() - 0.5) * 0.012;
-    price = Math.max(1000, price * (1 + drift + shock));
-    out.push({ ts: iso(START_MS + i * STEP_MS), close: round(price, 2) });
+    const shock = (rand() - 0.5) * vol;
+    const close = round(Math.max(0.5, price * (1 + drift + shock)), seed === 552 ? 2 : 2);
+    const open = i === 0 ? close : out[i - 1].close;
+    const up = Math.abs(wick() - 0.25) * close * 0.004;
+    const down = Math.abs(wick() - 0.35) * close * 0.004;
+    out.push({
+      ts: iso(START_MS + i * STEP_MS),
+      open,
+      high: round(Math.max(open, close) + up, 2),
+      low: round(Math.max(0.05, Math.min(open, close) - down), 2),
+      close,
+      volume: Math.round(50 + wick() * 400),
+    });
+    price = close;
   }
   return out;
+}
+
+function prices(): Bar[] {
+  return synth(552, 61240, 0.012);
 }
 
 interface Fill {
@@ -344,11 +358,32 @@ export function buildDemoDesk(): HiveDesk {
     })),
   };
 
+  const btcMarkers: CandleMarker[] = [
+    ...book.trades.flatMap((trade) => [
+      { ts: trade.entry_time, kind: 'entry' as const, price: trade.entry_price, side: 'buy', trade_id: trade.id, position_id: null },
+      { ts: trade.exit_time, kind: 'exit' as const, price: trade.exit_price, side: 'sell', trade_id: trade.id, position_id: null },
+    ]),
+    ...book.position.map((position) => ({
+      ts: position.entry_time,
+      kind: 'entry' as const,
+      price: position.entry_price,
+      side: 'buy',
+      trade_id: null,
+      position_id: position.id,
+    })),
+  ];
+  const candles = {
+    'BTC/USD': { ...candleChart(SYMBOL, bars, btcMarkers), run_id: 3 },
+    'ETH/USD': candleChart('ETH/USD', synth(22, 3240, 0.016), []),
+    'SOL/USD': candleChart('SOL/USD', synth(33, 148.5, 0.022), []),
+  };
+
   return {
     snapshot,
     runs,
     orders: book.orders,
     benchmark: { run_id: 3, benchmark },
+    candles,
   };
 }
 

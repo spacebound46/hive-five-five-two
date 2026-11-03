@@ -37,7 +37,7 @@ Then `VITE_HIVE_MODE=live npm run dev`. A failed live fetch shows an error and d
 
 Copy `.env.example` to `.env.local` to change the mode. `?mode=demo` forces the local seed for one session.
 
-The client loads `GET /api/v1/snapshot`, plus `runs`, `orders`, and `benchmark` (those three are not inside the snapshot). It listens on `WS /api/v1/ws` and falls back to the SSE stream at `GET /api/v1/stream` (`event: snapshot`). Symbol paths keep the slash: `/api/v1/indicators/BTC/USD`.
+The client loads `GET /api/v1/snapshot`, plus `runs`, `orders`, `benchmark`, and `candles/BTC|ETH|SOL` (those are not inside the snapshot). It listens on `WS /api/v1/ws` and falls back to the SSE stream at `GET /api/v1/stream` (`event: snapshot`). Symbol paths keep the slash: `/api/v1/indicators/BTC/USD` and `/api/v1/candles/BTC/USD`.
 
 Wire types live in [`src/types/hive.ts`](src/types/hive.ts) and follow [docs/API.md](../docs/API.md).
 
@@ -46,6 +46,7 @@ Wire types live in [`src/types/hive.ts`](src/types/hive.ts) and follow [docs/API
 - Six owner cells. Manus, Claude, and Copilot carry the participating votes. Cursor, Grok, and Kronos are weight zero and drawn on probation. Agreement is long-side `weight × strength` over participating weight, against the 60% gate.
 - Risk shield: killswitch, daily-loss halt, and the 3% halt limit. Nothing on this page can arm or clear them.
 - Equity against the buy-and-hold marks stored on each row. The benchmark block is shown even when some of its fields are null.
-- Latest indicator prints (`ema_50`, `ema_200`, `rsi`, `atr`, and the rest of the ledger rows). The API does not send candles, so this desk does not invent a candlestick series.
+- Candlesticks for BTC, ETH, and SOL from `GET /api/v1/candles/{symbol}`, with EMA50/200, ATR stop, VWAP, Bollinger/Keltner, Supertrend, and RSI/MACD/ADX panes. Entries and exits are the ledger markers. Latest prints stay on the desk.
+- Vibe (Look) and Jarvis (chief of staff) sit outside the ring as crew. They are not votes and do not move the gauge.
 - Filled paper orders, closed trades, open positions, and the run registry with in-sample and out-of-sample badges.
 - A ledger tape of vote reasons. In demo mode it is labeled DEMO DATA.

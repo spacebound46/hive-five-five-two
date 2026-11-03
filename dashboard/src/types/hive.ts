@@ -271,11 +271,68 @@ export interface BenchmarkResponse {
  * What the desk loads on open. Snapshot does not include the run registry,
  * filled orders, or the benchmark block, so those are separate reads.
  */
+export interface CandleBar {
+  ts: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
+
+export interface SeriesPoint {
+  ts: string;
+  value: number;
+}
+
+export interface CandleMarker {
+  ts: string;
+  kind: 'entry' | 'exit' | string;
+  price: number;
+  side: string;
+  trade_id: number | null;
+  position_id: number | null;
+}
+
+/** GET /api/v1/candles/{symbol} */
+export interface CandleChart {
+  run_id: number | null;
+  symbol: string;
+  timeframe: string;
+  source: 'demo' | 'cache' | string;
+  venue: string | null;
+  paper_only: boolean;
+  candles: CandleBar[];
+  overlays: {
+    ema_50: SeriesPoint[];
+    ema_200: SeriesPoint[];
+    atr_stop: SeriesPoint[];
+    vwap: SeriesPoint[];
+    bb_upper: SeriesPoint[];
+    bb_mid: SeriesPoint[];
+    bb_lower: SeriesPoint[];
+    kc_upper: SeriesPoint[];
+    kc_mid: SeriesPoint[];
+    kc_lower: SeriesPoint[];
+    supertrend: SeriesPoint[];
+    supertrend_dir: SeriesPoint[];
+    rsi: SeriesPoint[];
+    macd: SeriesPoint[];
+    macd_signal: SeriesPoint[];
+    macd_hist: SeriesPoint[];
+    adx: SeriesPoint[];
+  };
+  markers: CandleMarker[];
+}
+
+export const CHART_SYMBOLS = ['BTC/USD', 'ETH/USD', 'SOL/USD'] as const;
+
 export interface HiveDesk {
   snapshot: Snapshot;
   runs: Run[];
   orders: Order[];
   benchmark: BenchmarkResponse;
+  candles: Partial<Record<(typeof CHART_SYMBOLS)[number], CandleChart>>;
 }
 
 export type FeedStatus = 'demo' | 'live' | 'connecting' | 'offline';
