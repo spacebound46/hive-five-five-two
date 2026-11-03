@@ -42,7 +42,7 @@ Read-only API on the seeded demo ledger (no market data required):
 hive serve --demo
 ```
 
-The process binds to `127.0.0.1:8000`. Endpoint shapes are in [docs/API.md](docs/API.md). The Phase 1 numbers are in [docs/PHASE1_RESULTS.md](docs/PHASE1_RESULTS.md) and `results/phase1/summary.json`.
+The process binds to `127.0.0.1:8000`. Endpoint shapes are in [docs/API.md](docs/API.md). The dashboard in [`dashboard/`](dashboard/README.md) reads that API (`VITE_HIVE_MODE=live`) or a seeded copy of the same JSON. The Phase 1 numbers are in [docs/PHASE1_RESULTS.md](docs/PHASE1_RESULTS.md) and `results/phase1/summary.json`.
 
 Public candles, still with no API key:
 
