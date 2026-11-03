@@ -7,10 +7,12 @@ import { ConsensusGauge } from './ConsensusGauge';
 import { RiskShield } from './RiskShield';
 import { EquityChart } from './EquityChart';
 import { IndicatorBoard } from './IndicatorBoard';
+import { PriceChart } from './PriceChart';
 import { Ledger, PositionsPanel, TradeTape } from './BookPanels';
 
 const SLIDES = [
   { id: 'hive', title: 'The hive' },
+  { id: 'markets', title: 'Markets' },
   { id: 'equity', title: 'Equity vs hold' },
   { id: 'prints', title: 'Latest prints' },
   { id: 'book', title: 'Paper book' },
@@ -81,6 +83,7 @@ export function Showcase({ desk, cells, activeOwner, onSelect, initialSlide, dem
                 </div>
               </div>
             )}
+            {slide.id === 'markets' && <PriceChart charts={desk.candles} />}
             {slide.id === 'equity' && (
               <EquityChart
                 equity={snapshot.equity}

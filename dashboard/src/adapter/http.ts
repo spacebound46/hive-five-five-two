@@ -4,6 +4,7 @@ import type {
   EquityResponse,
   Health,
   HiveDesk,
+  CandleChart,
   IndicatorsResponse,
   Meta,
   OrdersResponse,
@@ -14,6 +15,7 @@ import type {
   TradesResponse,
   VotesResponse,
 } from '../types/hive';
+import { CHART_SYMBOLS } from '../types/hive';
 
 export interface HiveEndpoints {
   health: string;
@@ -31,6 +33,7 @@ export interface HiveEndpoints {
   snapshot: string;
   stream: string;
   ws: string;
+  candles: (symbol: string, timeframe?: string, limit?: number) => string;
 }
 
 export function hiveEndpoints(baseUrl: string, runId?: number): HiveEndpoints {
@@ -57,6 +60,11 @@ export function hiveEndpoints(baseUrl: string, runId?: number): HiveEndpoints {
     snapshot: `${root}/api/v1/snapshot${q}`,
     stream: `${root}/api/v1/stream${q}`,
     ws: `${wsRoot}/api/v1/ws${q}`,
+    candles: (symbol: string, timeframe = '1h', limit = 300) => {
+      const path = symbol.split('/').map((part) => encodeURIComponent(part)).join('/');
+      const run = runId == null ? '' : `&run_id=${runId}`;
+      return `${root}/api/v1/candles/${path}?timeframe=${timeframe}&limit=${limit}${run}`;
+    },
   };
 }
 
@@ -115,6 +123,13 @@ export function parseBenchmark(input: unknown): BenchmarkResponse {
     throw new HiveApiError('Benchmark payload was not recognized', '', null);
   }
   return input as unknown as BenchmarkResponse;
+}
+
+export function parseCandles(input: unknown): CandleChart {
+  if (!isRecord(input) || !Array.isArray(input.candles) || !isRecord(input.overlays) || !Array.isArray(input.markers)) {
+    throw new HiveApiError('Candles payload was not recognized', '', null);
+  }
+  return input as unknown as CandleChart;
 }
 
 export function parseOrders(input: unknown): OrdersResponse {
@@ -189,12 +204,26 @@ export async function fetchDesk(baseUrl: string, runId?: number): Promise<HiveDe
     if (error instanceof HiveApiError && error.status === 404) snapshot = await assemble(baseUrl, runId);
     else throw error;
   }
-  const [runs, orders, benchmark] = await Promise.all([
+  const [runs, orders, benchmark, candlePairs] = await Promise.all([
     fetchOk(endpoints.runs).then(parseRuns),
     fetchOk(endpoints.orders).then(parseOrders),
     fetchOk(endpoints.benchmark).then(parseBenchmark),
+    Promise.all(
+      CHART_SYMBOLS.map(async (symbol) => {
+        try {
+          const chart = parseCandles(await fetchOk(endpoints.candles(symbol)));
+          return [symbol, chart] as const;
+        } catch {
+          return [symbol, null] as const;
+        }
+      }),
+    ),
   ]);
-  return { snapshot, runs, orders: orders.orders, benchmark };
+  const candles: HiveDesk['candles'] = {};
+  for (const [symbol, chart] of candlePairs) {
+    if (chart) candles[symbol] = chart;
+  }
+  return { snapshot, runs, orders: orders.orders, benchmark, candles };
 }
 
 export function createHttpAdapter(baseUrl: string, runId?: number) {

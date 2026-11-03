@@ -31,6 +31,8 @@ describe('demo desk', () => {
     expect(score.agreement).toBeCloseTo(2 / 3, 8);
     const cells = ownerCells(snapshot.votes);
     expect(cells.filter((cell) => cell.probation).map((cell) => cell.owner).sort()).toEqual(['cursor', 'grok', 'kronos']);
+    expect(cells.filter((cell) => cell.crew).map((cell) => cell.owner)).toEqual(['vibe', 'jarvis']);
+    expect(cells.filter((cell) => cell.crew).every((cell) => cell.votes.length === 0 && cell.weight === 0)).toBe(true);
     expect(cells.find((cell) => cell.owner === 'cursor')?.votes).toHaveLength(7);
   });
 
@@ -59,6 +61,14 @@ describe('demo desk', () => {
     expect(snapshot.risk.killswitch).toBe(false);
     expect(snapshot.risk.daily_loss_halt).toBe(false);
     expect(snapshot.risk.halt_limit).toBeCloseTo(0.03);
+    const btc = desk.candles['BTC/USD'];
+    expect(btc?.candles.length).toBeGreaterThan(50);
+    expect(btc?.overlays.ema_50.length).toBeGreaterThan(0);
+    expect(btc?.overlays.rsi.every((point) => point.value >= 0 && point.value <= 100)).toBe(true);
+    expect(btc?.markers.some((marker) => marker.kind === 'entry')).toBe(true);
+    expect(btc?.markers.some((marker) => marker.kind === 'exit')).toBe(true);
+    expect(desk.candles['ETH/USD']?.candles.length).toBeGreaterThan(0);
+    expect(desk.candles['SOL/USD']?.markers).toEqual([]);
   });
 });
 
@@ -76,6 +86,7 @@ describe('engine client', () => {
     expect(endpoints.votes).toBe('http://127.0.0.1:8000/api/v1/votes/latest?run_id=3');
     expect(endpoints.consensus).toBe('http://127.0.0.1:8000/api/v1/consensus/latest?run_id=3');
     expect(endpoints.indicators('BTC/USD')).toBe('http://127.0.0.1:8000/api/v1/indicators/BTC/USD?run_id=3');
+    expect(endpoints.candles('BTC/USD')).toBe('http://127.0.0.1:8000/api/v1/candles/BTC/USD?timeframe=1h&limit=300&run_id=3');
     expect(endpoints.stream).toBe('http://127.0.0.1:8000/api/v1/stream?run_id=3');
     expect(endpoints.ws).toBe('ws://127.0.0.1:8000/api/v1/ws?run_id=3');
     expect(hiveEndpoints('https://engine.example/hive').ws).toBe('wss://engine.example/hive/api/v1/ws');

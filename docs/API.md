@@ -27,6 +27,7 @@ Every list endpoint takes an optional `run_id`. Omit it to use the latest run. A
 | GET | `/api/v1/consensus/latest` | Latest agreement |
 | GET | `/api/v1/risk` | Killswitch, halt, recent risk events |
 | GET | `/api/v1/indicators/{symbol}` | Latest indicator values. The symbol may contain a slash (`BTC/USD`) |
+| GET | `/api/v1/candles/{symbol}` | Cached or seeded OHLCV, overlay series, and ledger entry/exit markers |
 | GET | `/api/v1/benchmark` | Strategy and buy-and-hold returns for the run |
 | GET | `/api/v1/snapshot` | One payload of the pieces above |
 | GET | `/api/v1/stream` | Server-sent events. Each event is `event: snapshot` and a JSON `data` line with the snapshot |
@@ -199,6 +200,51 @@ The killswitch is changed with `hive kill` / `hive unkill`, not with this API.
   ]
 }
 ```
+
+`GET /api/v1/candles/BTC/USD?timeframe=1h&limit=300`
+
+`timeframe` is `1h`, `4h`, or `1d`. `limit` is the trailing bar count (1–5000, default 300). Optional `run_id` selects the ledger used for markers. Optional `venue` selects the cache folder when not in demo mode (default `coinbaseexchange`).
+
+Demo mode (`hive serve --demo`) synthesizes BTC, ETH, and SOL. It does not call a venue. Ledger mode reads `data/cache/<venue>/<SYMBOL>_<timeframe>.csv` from `hive data pull` and returns 404 when that file is missing. The route never places an order and never fetches on a request.
+
+```json
+{
+  "run_id": 1,
+  "symbol": "BTC/USD",
+  "timeframe": "1h",
+  "source": "demo",
+  "venue": "demo",
+  "paper_only": true,
+  "candles": [
+    {"ts": "2026-10-04T00:00:00+00:00", "open": 60000.0, "high": 60500.0, "low": 59800.0, "close": 60200.0, "volume": 12.0}
+  ],
+  "overlays": {
+    "ema_50": [{"ts": "2026-10-04T00:00:00+00:00", "value": 60100.0}],
+    "ema_200": [],
+    "atr_stop": [],
+    "vwap": [],
+    "bb_upper": [],
+    "bb_mid": [],
+    "bb_lower": [],
+    "kc_upper": [],
+    "kc_mid": [],
+    "kc_lower": [],
+    "supertrend": [],
+    "supertrend_dir": [],
+    "rsi": [],
+    "macd": [],
+    "macd_signal": [],
+    "macd_hist": [],
+    "adx": []
+  },
+  "markers": [
+    {"ts": "2026-10-01T00:00:00+00:00", "kind": "entry", "price": 60000.0, "side": "buy", "trade_id": 1, "position_id": null},
+    {"ts": "2026-10-02T00:00:00+00:00", "kind": "exit", "price": 60600.0, "side": "sell", "trade_id": 1, "position_id": null}
+  ]
+}
+```
+
+`source` is `demo` or `cache`. Overlay points with a non-finite value are omitted, so EMA200 starts only after its warmup. `atr_stop` is the long chandelier: 22-bar high minus 2×ATR(14), the same multiple as the engine's default stop. Markers are closed-trade entries and exits plus open-position entries for this symbol whose time falls inside the returned window. `supertrend_dir` is `1` up and `-1` down.
 
 `GET /api/v1/benchmark`
 

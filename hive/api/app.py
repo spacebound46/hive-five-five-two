@@ -10,12 +10,18 @@ from fastapi import FastAPI, HTTPException, Query, Request, WebSocket, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 
+from hive.api.candles import CandleError, cached_ohlcv, candle_payload, demo_ohlcv
 from hive.ledger.seed import seed_demo
 from hive.ledger.store import Store
 from hive.util import json_ready
 
 
-def create_app(ledger: str | None = None, demo: bool = False) -> FastAPI:
+def create_app(
+    ledger: str | None = None,
+    demo: bool = False,
+    cache: str | None = None,
+    venue: str = "coinbaseexchange",
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         if demo or not ledger:
@@ -25,6 +31,8 @@ def create_app(ledger: str | None = None, demo: bool = False) -> FastAPI:
         else:
             app.state.store = Store(ledger)
             app.state.mode = "ledger"
+        app.state.cache = cache or "data/cache"
+        app.state.venue = venue
         yield
         app.state.store.close()
 
@@ -124,6 +132,38 @@ def create_app(ledger: str | None = None, demo: bool = False) -> FastAPI:
             "final_equity",
         )
         return {"run_id": resolved, "benchmark": {key: metrics.get(key) for key in keys}}
+
+    @app.get("/api/v1/candles/{symbol:path}")
+    def candles(
+        symbol: str,
+        timeframe: str = Query(default="1h"),
+        limit: int = Query(default=300),
+        run_id: int | None = None,
+        venue: str | None = None,
+    ) -> dict:
+        resolved = _resolve(app, run_id)
+        try:
+            if app.state.mode == "demo":
+                frame = demo_ohlcv(symbol, timeframe)
+                source = "demo"
+                used_venue = "demo"
+            else:
+                used_venue = venue or app.state.venue
+                frame = cached_ohlcv(app.state.cache, used_venue, symbol, timeframe)
+                source = "cache"
+            payload = candle_payload(
+                frame,
+                store=app.state.store,
+                run_id=resolved,
+                symbol=symbol,
+                timeframe=timeframe,
+                source=source,
+                venue=used_venue,
+                limit=limit,
+            )
+        except CandleError as exc:
+            raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+        return json_ready(payload)
 
     @app.get("/api/v1/snapshot")
     def snapshot(run_id: int | None = Query(default=None)) -> dict:

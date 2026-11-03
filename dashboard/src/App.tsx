@@ -8,6 +8,7 @@ import { ConsensusGauge } from './components/ConsensusGauge';
 import { RiskShield } from './components/RiskShield';
 import { EquityChart } from './components/EquityChart';
 import { IndicatorBoard } from './components/IndicatorBoard';
+import { PriceChart } from './components/PriceChart';
 import { Ledger, PositionsPanel, TradeTape } from './components/BookPanels';
 import { NarratorTicker, ledgerLines } from './components/Narrator';
 import { Showcase } from './components/Showcase';
@@ -95,18 +96,19 @@ export default function App() {
                 />
               </div>
               <div className="cell-right grid min-h-0 grid-rows-2 gap-2.5">
-                <IndicatorBoard rows={desk.snapshot.indicators} symbol={desk.snapshot.run?.symbol ?? ''} />
-                <PositionsPanel positions={desk.snapshot.open_positions} />
-              </div>
-              <div className="cell-chart">
                 <EquityChart
                   equity={desk.snapshot.equity}
                   run={desk.snapshot.run}
                   benchmark={desk.benchmark.benchmark}
                   demo={source === 'demo'}
                 />
+                <IndicatorBoard rows={desk.snapshot.indicators} symbol={desk.snapshot.run?.symbol ?? ''} />
               </div>
-              <div className="cell-book grid min-h-0 grid-rows-2 gap-2.5">
+              <div className="cell-chart">
+                <PriceChart charts={desk.candles} />
+              </div>
+              <div className="cell-book grid min-h-0 grid-rows-[auto_minmax(0,1fr)_minmax(0,1fr)] gap-2.5">
+                <PositionsPanel positions={desk.snapshot.open_positions} />
                 <TradeTape trades={desk.snapshot.trades} orders={desk.orders} />
                 <Ledger runs={desk.runs} activeRunId={desk.snapshot.run?.id ?? null} />
               </div>

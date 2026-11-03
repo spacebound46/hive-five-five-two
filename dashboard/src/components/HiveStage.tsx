@@ -69,18 +69,21 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const { width, height } = useSize(frame);
   const [pulsing, setPulsing] = useState(activeOwner);
+  const voters = cells.filter((cell) => !cell.crew);
+  const crew = cells.filter((cell) => cell.crew);
   const centerX = width / 2;
   const centerY = height / 2;
-  const ring = width > 0 && height > 0 && cells.length > 0 ? layout(width, height, cells.length) : null;
+  const ring = width > 0 && height > 0 && voters.length > 0 ? layout(width, height, voters.length) : null;
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const agreement = consensus ? Math.round(consensus.agreement * 1000) / 10 : null;
 
   useEffect(() => {
     if (reduce || cells.length === 0) return;
-    let index = Math.max(0, cells.findIndex((cell) => cell.owner === activeOwner));
+    const ringOwners = cells.filter((cell) => !cell.crew);
+    let index = Math.max(0, ringOwners.findIndex((cell) => cell.owner === activeOwner));
     const timer = window.setInterval(() => {
-      index = (index + 1) % cells.length;
-      setPulsing(cells[index].owner);
+      index = (index + 1) % ringOwners.length;
+      setPulsing(ringOwners[index].owner);
     }, 3200);
     return () => window.clearInterval(timer);
   }, [cells, activeOwner, reduce]);
@@ -91,11 +94,11 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
         <div>
           <div className="kicker">The hive</div>
           <p className="mt-1 max-w-md text-[12px] leading-snug text-mute">
-            One cell per owner. Dashed cells are weight zero and do not move the gauge.
+            Dashed cells are weight zero. Vibe and Jarvis are crew: they sit outside and do not vote.
           </p>
         </div>
         <div className="mono text-right text-[10px] uppercase tracking-[0.16em] text-mute">
-          <div>{cells.length} owners</div>
+          <div>{voters.length} voters · {crew.length} crew</div>
           <div className="text-gold-bright">{consensus ? `${Math.round(consensus.threshold * 100)}% gate` : 'no print'}</div>
         </div>
       </header>
@@ -112,8 +115,8 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
                 <feGaussianBlur stdDeviation="5" />
               </filter>
             </defs>
-            {cells.map((cell, index) => {
-              const angle = -Math.PI / 2 + (index * 2 * Math.PI) / cells.length;
+            {voters.map((cell, index) => {
+              const angle = -Math.PI / 2 + (index * 2 * Math.PI) / voters.length;
               const x = centerX + ring.rx * Math.cos(angle);
               const y = centerY + ring.ry * Math.sin(angle);
               const vx = x - centerX;
@@ -151,8 +154,8 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
                 {consensus && consensus.direction === 'long' ? 'clears gate' : 'below gate'}
               </text>
             </g>
-            {cells.map((cell, index) => {
-              const angle = -Math.PI / 2 + (index * 2 * Math.PI) / cells.length;
+            {voters.map((cell, index) => {
+              const angle = -Math.PI / 2 + (index * 2 * Math.PI) / voters.length;
               const x = centerX + ring.rx * Math.cos(angle);
               const y = centerY + ring.ry * Math.sin(angle);
               const color = voteColor(cell.direction, cell.probation);
@@ -198,6 +201,48 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
                   </text>
                   <text x={x} y={y + ring.cellR * 0.42} textAnchor="middle" fill={cell.probation ? '#e7b15a' : '#a89a88'} fontFamily="JetBrains Mono, monospace" fontSize={small}>
                     {cell.probation ? 'PROBATION' : `${cell.votes.length} signal${cell.votes.length === 1 ? '' : 's'}`}
+                  </text>
+                </g>
+              );
+            })}
+            {crew.map((cell, index) => {
+              const radius = Math.max(30, Math.min(46, ring.cellR * 0.62));
+              const x = index === 0 ? radius + 16 : width - radius - 16;
+              const y = radius + 6;
+              const active = cell.owner === activeOwner;
+              return (
+                <g
+                  key={cell.owner}
+                  role="button"
+                  tabIndex={0}
+                  style={{ cursor: 'pointer' }}
+                  aria-pressed={active}
+                  aria-label={`${cell.name}, crew, not a voter`}
+                  onMouseEnter={() => onSelect(cell.owner)}
+                  onFocus={() => onSelect(cell.owner)}
+                  onClick={() => onSelect(cell.owner)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      onSelect(cell.owner);
+                    }
+                  }}
+                >
+                  <polygon
+                    points={hexPoints(x, y, radius)}
+                    fill="rgba(143,216,230,0.06)"
+                    stroke="#8fd8e6"
+                    strokeWidth={active ? 2 : 1.25}
+                    strokeDasharray="2 3"
+                  />
+                  <text x={x} y={y - radius * 0.22} textAnchor="middle" fill="#f3ecdf" fontFamily="Syne, sans-serif" fontSize={Math.max(11, radius * 0.28)} fontWeight={700}>
+                    {cell.name}
+                  </text>
+                  <text x={x} y={y + radius * 0.08} textAnchor="middle" fill="#8fd8e6" fontFamily="Outfit, sans-serif" fontSize={Math.max(8, radius * 0.16)} letterSpacing="1.2">
+                    {cell.title.toUpperCase()}
+                  </text>
+                  <text x={x} y={y + radius * 0.38} textAnchor="middle" fill="#8fd8e6" fontFamily="JetBrains Mono, monospace" fontSize={Math.max(8, radius * 0.16)}>
+                    CREW
                   </text>
                 </g>
               );
