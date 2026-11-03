@@ -1,0 +1,89 @@
+{
+  "basket": [
+    "QQQ",
+    "XLK",
+    "SMH",
+    "IGV",
+    "SOXX",
+    "VGT",
+    "FDN",
+    "CIBR"
+  ],
+  "data_dir": "C:\\Users\\Mr. Green\\OneDrive\\Videos\\Documents\\Manus\\2026-11-02\\WRFzhM\\tech_basket_data",
+  "costs": {
+    "commission": 0.001,
+    "slippage": 0.0005
+  },
+  "stop_grid": [
+    {
+      "stop_atr": 1.5,
+      "portfolio_return": 0.11306936313406335,
+      "portfolio_max_drawdown": -0.08542867654340958,
+      "portfolio_sharpe": 0.6614498767226511,
+      "trades": 13,
+      "avg_profit_factor": 4.622036616985497
+    },
+    {
+      "stop_atr": 2.0,
+      "portfolio_return": 0.08055446611810835,
+      "portfolio_max_drawdown": -0.06543939497933815,
+      "portfolio_sharpe": 0.6182421113692743,
+      "trades": 13,
+      "avg_profit_factor": 4.4648778067019235
+    },
+    {
+      "stop_atr": 2.5,
+      "portfolio_return": 0.06188180683380695,
+      "portfolio_max_drawdown": -0.05257488333132976,
+      "portfolio_sharpe": 0.5944313619164885,
+      "trades": 13,
+      "avg_profit_factor": 4.42451806586316
+    },
+    {
+      "stop_atr": 3.0,
+      "portfolio_return": 0.046646730989989615,
+      "portfolio_max_drawdown": -0.04423501627286619,
+      "portfolio_sharpe": 0.5292317874092318,
+      "trades": 13,
+      "avg_profit_factor": 3.586099908609392
+    },
+    {
+      "stop_atr": 3.5,
+      "portfolio_return": 0.03832160959764774,
+      "portfolio_max_drawdown": -0.03763847449304647,
+      "portfolio_sharpe": 0.5130495645519687,
+      "trades": 13,
+      "avg_profit_factor": 3.4904498007684923
+    },
+    {
+      "stop_atr": 4.0,
+      "portfolio_return": 0.031813547110530305,
+      "portfolio_max_drawdown": -0.03272934155557039,
+      "portfolio_sharpe": 0.49206992980642944,
+      "trades": 13,
+      "avg_profit_factor": 3.1625411476983194
+    }
+  ],
+  "selected_stop_atr": 1.5,
+  "rebalancing_comparison": [
+    {
+      "frequency": "daily",
+      "stop_atr": 1.5,
+      "portfolio_return": 0.11306936313406335,
+      "portfolio_max_drawdown": -0.08542867654340958,
+      "portfolio_sharpe": 0.6614498767226511,
+      "trades": 13,
+      "turnover_proxy": 13
+    },
+    {
+      "frequency": "weekly",
+      "stop_atr": 1.5,
+      "portfolio_return": -0.001729364546955825,
+      "portfolio_max_drawdown": -0.004994983757171334,
+      "portfolio_sharpe": -0.3133863542886876,
+      "trades": 1,
+      "turnover_proxy": 1
+    }
+  ],
+  "research_only": true
+}

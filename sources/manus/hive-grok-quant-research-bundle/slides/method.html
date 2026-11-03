@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0F172A; --muted:#94A3B8; --accent:#14B8A6; --panel:#0B1220; --rule:#334155; --text:#F8FAFC; }
+    html,body { height:100%; margin:0; }
+    body { background: var(--bg); font-family: 'Inter', sans-serif; color: var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+    .slide-container {
+      width: 1280px;
+      height: 720px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+    }
+    .motif {
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      font-weight:600;
+    }
+    h2 {
+      font-size: 26px;
+      font-weight: 700;
+      margin: 4px 0 10px 0;
+      line-height: 1.05;
+    }
+    .divider {
+      height: 1px;
+      background: var(--accent);
+      width: 100%;
+      margin-bottom: 20px;
+      opacity: 0.95;
+    }
+    .content-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px 28px;
+      align-items: start;
+      width: 100%;
+      flex: 1 1 auto;
+    }
+    .block-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      font-weight:600;
+    }
+    .method-block {
+      border-left: 1px solid var(--rule);
+      padding-left: 18px;
+      margin-bottom: 18px;
+    }
+    .method-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--text);
+    }
+    .split-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .split-table th {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--muted);
+      font-weight:600;
+      font-size:12px;
+    }
+    .split-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: middle;
+      font-size:13px;
+      color: var(--text);
+    }
+    .split-table .date-col { text-align: right; color: var(--muted); font-size:12px; }
+    /* smaller helper text */
+    .helper {
+      font-size: 13px;
+      color: #cbd5e1; /* slate-ish */
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    /* Responsive safety for content that might slightly overflow */
+    .content-grid > div { overflow: hidden; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="motif">RESEARCH ONLY — SMALL SAMPLE</div>
+    <h2>Method: corrected timing and walk-forward design</h2>
+    <div class="divider"></div>
+    <div class="content-grid">
+      <div>
+        <div class="block-title">Instrument Basket</div>
+        <div class="method-block">
+          <div class="method-text">QQQ, XLK, SMH, IGV, SOXX, VGT, FDN, CIBR. Eight technology-sector ETFs using adjusted hourly OHLCV data over a 24-month horizon.</div>
+        </div>
+
+        <div class="block-title">Execution Control</div>
+        <div class="method-block">
+          <div class="method-text">Signals are evaluated at the final completed bar of the target period (Daily/Weekly). Fills occur at the next session open with 0.10% commission and 0.05% slippage applied per side.</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="block-title">Chronological Split Protocol</div>
+        <div class="method-block">
+          <table class="split-table">
+            <thead>
+              <tr><th>Phase</th><th class="date-col">Period Range (UTC)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Train (60%)</td><td class="date-col">Oct 31, 2024 - Jan 15, 2026</td></tr>
+              <tr><td>Validation (20%)</td><td class="date-col">Jan 15, 2026 - Jun 10, 2026</td></tr>
+              <tr><td>Test (20%)</td><td class="date-col">Jun 10, 2026 - Nov 02, 2026</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="helper">
+          Stop-loss ATR multipliers are optimized on the train set, selected on the validation set, and evaluated once on the untouched test period to mitigate selection bias.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

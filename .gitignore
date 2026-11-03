@@ -2,6 +2,11 @@
 data/
 plots/
 
+# Curated uploads under sources/ are preserved in git. The bare data/
+# rule above would otherwise hide sources/manus/hive-grok-quant-research-bundle/data/.
+!sources/**/data/
+!sources/**/data/**
+
 # Python
 __pycache__/
 *.py[cod]

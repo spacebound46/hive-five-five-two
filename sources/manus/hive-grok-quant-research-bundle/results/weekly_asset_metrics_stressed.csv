@@ -1,0 +1,9 @@
+symbol,frequency,stop_atr,final_equity,total_return,cagr,max_drawdown,sharpe,trades,profit_factor,avg_mae_r,avg_mfe_r
+QQQ,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+XLK,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+SMH,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+IGV,weekly,1.5,98616.50836243528,-0.013834916375647155,-0.006963319530410961,-0.03906531592422191,-0.30897985097143926,1,0.0,-1.2967287255669766,2.9062950737743765
+SOXX,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+VGT,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+FDN,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,
+CIBR,weekly,1.5,100000.0,0.0,0.0,0.0,,0,inf,,

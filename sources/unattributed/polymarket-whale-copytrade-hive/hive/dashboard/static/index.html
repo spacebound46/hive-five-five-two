@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --wax: #211910;
+    --comb: #2D2216;
+    --comb-hi: #382A1A;
+    --line: #4A3A27;
+    --cream: #F0E4CC;
+    --muted: #AE9B80;
+    --honey: #E9A93B;
+    --moss: #9CC16B;
+    --ember: #E8705A;
+    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    --body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--wax); }
+  body {
+    margin: 0; color: var(--cream); font: 400 15px/1.5 var(--body);
+    font-variant-numeric: tabular-nums;
+    padding: max(14px, env(safe-area-inset-top)) 0 48px;
+  }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 18px; }
+
+  header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0 18px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand svg { flex: none; }
+  .brand h1 { margin: 0; font: 700 28px/1 var(--display); letter-spacing: -0.02em; }
+  .brand p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .mode { display: inline-block; margin-left: 8px; padding: 1px 9px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--honey); }
+
+  button.kill {
+    font: 600 14px var(--body); color: var(--cream); background: transparent; cursor: pointer;
+    border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; white-space: nowrap;
+  }
+  button.kill:hover { border-color: var(--ember); }
+  button.kill.on { background: var(--ember); border-color: var(--ember); color: #2a120c; }
+  :focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }
+
+  .banner { display: none; margin: 0 0 14px; padding: 10px 14px; border: 1px solid var(--ember); border-radius: 8px; color: var(--ember); }
+  .banner.show { display: block; }
+
+  .hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 28px; align-items: center; padding: 8px 0 26px; border-bottom: 1px solid var(--line); }
+  .pnl-label { color: var(--muted); font-size: 14px; }
+  .pnl { font: 700 clamp(52px, 9vw, 88px)/1 var(--display); letter-spacing: -0.03em; margin: 4px 0 14px; }
+  .gain { color: var(--moss); } .loss { color: var(--ember); }
+  .stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 6px 26px; }
+  .stat b { display: block; font: 600 18px var(--body); }
+  .stat span { color: var(--muted); font-size: 13px; }
+  .curve { margin-top: 16px; height: 54px; }
+  .curve svg { width: 100%; height: 54px; display: block; }
+  .curve .none { color: var(--muted); font-size: 13px; }
+
+  .hive { max-width: 400px; margin-left: auto; width: 100%; }
+  .hive svg { width: 100%; height: auto; display: block; }
+  .hive figcaption { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .hx { stroke-width: 2; }
+  .hx-live { fill: var(--honey); stroke: var(--honey); animation: breathe 3.4s ease-in-out infinite; }
+  .hx-warn { fill: var(--comb-hi); stroke: var(--honey); }
+  .hx-dead { fill: var(--comb); stroke: var(--ember); }
+  .hx-off  { fill: none; stroke: var(--line); stroke-dasharray: 5 5; }
+  .hx-name { font: 600 12px var(--body); text-anchor: middle; fill: var(--cream); }
+  .hx-age  { font: 400 10px var(--body); text-anchor: middle; fill: var(--muted); }
+  .hx-live + .hx-name { fill: #2a1c08; } .hx-live + .hx-name + .hx-age { fill: #4b3512; }
+  @keyframes breathe { 50% { opacity: 0.72; } }
+  @media (prefers-reduced-motion: reduce) { .hx-live { animation: none; } }
+
+  .grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; padding-top: 24px; }
+  .col { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  section { background: var(--comb); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; min-width: 0; }
+  section h2 { margin: 0 0 12px; font: 600 18px var(--display); letter-spacing: -0.01em; }
+  section h2 small { font: 400 13px var(--body); color: var(--muted); margin-left: 8px; letter-spacing: 0; }
+  .empty { color: var(--muted); font-size: 14px; margin: 4px 0; max-width: 52ch; }
+
+  .pos { display: grid; grid-template-columns: minmax(0, 1fr) 58px 58px 84px; gap: 4px 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
+  .pos.head { border-top: 0; color: var(--muted); font-size: 12px; padding: 0 0 6px; }
+  .pos .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pos .o { color: var(--muted); font-size: 12px; display: block; }
+  .pos .r { text-align: right; }
+
+  .feed { list-style: none; margin: 0; padding: 0; max-height: 440px; overflow-y: auto; }
+  .feed li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .feed li:first-child { border-top: 0; }
+  .feed .tm { color: var(--muted); font-size: 12px; padding-top: 2px; }
+  .feed .what { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed .why { color: var(--muted); font-size: 12px; display: block; white-space: normal; }
+  .tag-pass { color: var(--honey); } .tag-low { color: var(--muted); } .tag-veto { color: var(--ember); } .tag-buy { color: var(--honey); }
+
+  .bars { display: flex; flex-direction: column; gap: 10px; }
+  .bar .lab { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 4px; }
+  .bar .lab span:last-child { color: var(--muted); }
+  .bar .track { height: 8px; background: var(--wax); border-radius: 4px; overflow: hidden; }
+  .bar .fill { height: 100%; background: var(--honey); border-radius: 4px; }
+  .bar.red .fill { background: var(--ember); }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 18px; }
+    .hive { margin: 0 auto; }
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, auto); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <svg width="34" height="38" viewBox="0 0 34 38" aria-hidden="true"><polygon points="17,1 32,9.5 32,28.5 17,37 2,28.5 2,9.5" fill="#E9A93B"/><polygon points="17,11 24,15 24,23 17,27 10,23 10,15" fill="#211910"/></svg>
+      <div>
+        <h1>Hive<span class="mode" id="mode">Paper trading</span></h1>
+        <p>Whale-copy agents for prediction markets</p>
+      </div>
+    </div>
+    <button class="kill" id="kill" type="button" title="Stops new buys. Exits and stop-losses keep running.">Pause new buys</button>
+  </header>
+
+  <div class="banner" id="banner" role="alert">Can't reach the dashboard backend. Check that the dashboard container is running with <code>docker compose ps</code>.</div>
+
+  <div class="hero">
+    <div>
+      <div class="pnl-label">Paper profit and loss</div>
+      <div class="pnl" id="pnl">$0.00</div>
+      <div class="stats">
+        <div class="stat"><b id="s-day">$0.00</b><span>Today</span></div>
+        <div class="stat"><b id="s-bank">$0.00</b><span>Bankroll</span></div>
+        <div class="stat"><b id="s-exp">$0.00</b><span>In positions</span></div>
+        <div class="stat"><b id="s-win">0 of 0</b><span>Closed trades won</span></div>
+      </div>
+      <div class="curve" id="curve"></div>
+    </div>
+    <figure class="hive" style="margin:0 0 0 auto">
+      <svg id="hive" viewBox="0 0 300 172" role="img" aria-label="Agent status"></svg>
+      <figcaption>Lit cells are agents reporting in. Speed arb isn't built yet.</figcaption>
+    </figure>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <section>
+        <h2>Open positions<small id="pos-count"></small></h2>
+        <div id="positions"></div>
+      </section>
+      <section>
+        <h2>Live feed<small>scores, blocks and fills</small></h2>
+        <ul class="feed" id="feed"></ul>
+      </section>
+    </div>
+
+    <div class="col">
+      <section>
+        <h2>From whale trade to fill</h2>
+        <div class="bars" id="funnel"></div>
+      </section>
+      <section>
+        <h2>Why trades were blocked</h2>
+        <div class="bars" id="vetoes"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n, sign = false) => { const v = Number(n) || 0; const a = Math.abs(v).toFixed(2); return (v < 0 ? '\u2212$' : (sign && v > 0 ? '+$' : '$')) + a; };
+const tone = n => n > 0 ? 'gain' : (n < 0 ? 'loss' : '');
+const clock = t => new Date(t * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+let state = null;
+
+/* ---- the hive: one cell per agent ---- */
+const R = 42;
+const CELLS = [
+  { k: 'market_feed', n: 'Feed', x: 60, y: 52 }, { k: 'wallet_scanner', n: 'Wallets', x: 136, y: 52 },
+  { k: 'conviction_scorer', n: 'Scorer', x: 212, y: 52 }, { k: 'risk_agent', n: 'Risk', x: 98, y: 118 },
+  { k: 'paper_executor', n: 'Executor', x: 174, y: 118 }, { k: 'speed_arb', n: 'Speed arb', x: 250, y: 118, off: true },
+];
+const hexPts = (cx, cy) => [0,1,2,3,4,5].map(i => { const a = Math.PI / 180 * (60 * i - 30); return (cx + R * Math.cos(a)).toFixed(1) + ',' + (cy + R * Math.sin(a)).toFixed(1); }).join(' ');
+function renderHive(agents) {
+  $('#hive').innerHTML = CELLS.map(c => {
+    const age = c.off ? null : agents[c.k];
+    let cls = 'hx-off', label = 'not built';
+    if (!c.off) {
+      if (age == null || age > 60) { cls = 'hx-dead'; label = age == null ? 'offline' : Math.round(age) + 's ago'; }
+      else if (age > 15) { cls = 'hx-warn'; label = Math.round(age) + 's ago'; }
+      else { cls = 'hx-live'; label = 'live'; }
+    }
+    return `<polygon class="hx ${cls}" points="${hexPts(c.x, c.y)}"/><text class="hx-name" x="${c.x}" y="${c.y - 1}">${c.n}</text><text class="hx-age" x="${c.x}" y="${c.y + 13}">${label}</text>`;
+  }).join('');
+}
+
+/* ---- profit curve ---- */
+function renderCurve(curve) {
+  const el = $('#curve');
+  if (!curve || curve.length < 2) { el.innerHTML = '<div class="none">The profit curve appears after two closed trades.</div>'; return; }
+  const ys = curve.map(p => p[1]), min = Math.min(0, ...ys), max = Math.max(0, ...ys), span = (max - min) || 1;
+  const pts = curve.map((p, i) => `${(i / (curve.length - 1) * 300).toFixed(1)},${(50 - (p[1] - min) / span * 46).toFixed(1)}`).join(' ');
+  const zero = (50 - (0 - min) / span * 46).toFixed(1);
+  const last = ys[ys.length - 1];
+  el.innerHTML = `<svg viewBox="0 0 300 54" preserveAspectRatio="none" role="img" aria-label="Cumulative profit over closed trades">
+    <line x1="0" x2="300" y1="${zero}" y2="${zero}" stroke="#4A3A27" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>
+    <polyline points="${pts}" fill="none" stroke="${last >= 0 ? '#9CC16B' : '#E8705A'}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+/* ---- panels ---- */
+function renderPositions(list) {
+  $('#pos-count').textContent = list.length ? list.length + ' open' : '';
+  if (!list.length) { $('#positions').innerHTML = '<p class="empty">No open positions. A buy happens when a whale trade scores ' + state.min_score + '+ and passes every risk check.</p>'; return; }
+  $('#positions').innerHTML = '<div class="pos head"><span>Market</span><span class="r">Entry</span><span class="r">Now</span><span class="r">Profit</span></div>' +
+    list.map(p => `<div class="pos"><span class="t">${esc(p.title)}<span class="o">${esc(p.outcome)}, $${Number(p.usd).toFixed(2)}</span></span>
+      <span class="r">${(p.avg * 100).toFixed(0)}\u00A2</span><span class="r">${p.bid == null ? '-' : (p.bid * 100).toFixed(0) + '\u00A2'}</span>
+      <span class="r ${tone(p.pnl)}">${p.pnl == null ? '-' : money(p.pnl, true)}</span></div>`).join('');
+}
+
+function renderFeed(feed) {
+  if (!feed.length) { $('#feed').innerHTML = '<li><span></span><span class="empty">Waiting for whale trades. If nothing shows up within a few minutes, run <code>docker compose logs wallet_scanner</code>.</span></li>'; return; }
+  $('#feed').innerHTML = feed.map(f => {
+    let tag, cls, detail = '';
+    if (f.kind === 'score') { tag = f.passed ? `Scored ${f.score}, sent to risk` : `Scored ${f.score}, too low`; cls = f.passed ? 'tag-pass' : 'tag-low'; detail = f.why; }
+    else if (f.kind === 'veto') { tag = 'Blocked'; cls = 'tag-veto'; detail = f.reason; }
+    else if (f.side === 'BUY') { tag = `Bought at ${(f.price * 100).toFixed(0)}\u00A2`; cls = 'tag-buy'; detail = money(f.usd) + ' paper'; }
+    else { tag = `Sold at ${(f.price * 100).toFixed(0)}\u00A2`; cls = f.pnl >= 0 ? 'gain' : 'loss'; detail = money(f.pnl, true); }
+    return `<li><span class="tm">${clock(f.t)}</span><span class="what"><span class="${cls}">${esc(tag)}</span> ${esc(f.title)}<span class="why">${esc(detail)}</span></span></li>`;
+  }).join('');
+}
+
+const bar = (label, n, max, red) => `<div class="bar ${red ? 'red' : ''}"><div class="lab"><span>${esc(label)}</span><span>${n}</span></div><div class="track"><div class="fill" style="width:${n ? Math.max(2, n / max * 100) : 0}%"></div></div></div>`;
+function renderFunnel(c, buys) {
+  const rows = [['Whale trades seen', c.signals], ['Buys scored', c.scores], ['Sent to risk', c.proposals], ['Orders approved', c.orders], ['Filled buys', buys]];
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  $('#funnel').innerHTML = rows.map(r => bar(r[0], r[1], max)).join('');
+}
+function renderVetoes(v) {
+  const rows = Object.entries(v).map(([k, n]) => [k, Number(n)]).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) { $('#vetoes').innerHTML = '<p class="empty">Nothing blocked yet.</p>'; return; }
+  const max = rows[0][1];
+  $('#vetoes').innerHTML = rows.map(r => bar(r[0], r[1], max, true)).join('');
+}
+
+function render(s) {
+  state = s;
+  $('#banner').classList.remove('show');
+  $('#pnl').textContent = money(s.pnl_total, true); $('#pnl').className = 'pnl ' + tone(s.pnl_total);
+  $('#s-day').textContent = money(s.pnl_day, true); $('#s-day').className = tone(s.pnl_day);
+  $('#s-bank').textContent = money(s.bankroll); $('#s-exp').textContent = money(s.exposure);
+  $('#s-win').textContent = s.wins + ' of ' + s.closed;
+  const k = $('#kill'); k.classList.toggle('on', s.killswitch);
+  k.textContent = s.killswitch ? 'Buying paused. Resume' : 'Pause new buys';
+  renderHive(s.agents); renderCurve(s.curve); renderPositions(s.positions);
+  renderFeed(s.feed); renderFunnel(s.counts, s.buys); renderVetoes(s.veto_counts);
+}
+
+async function refresh() {
+  try { const res = await fetch('/api/state'); if (!res.ok) throw new Error(res.status); render(await res.json()); }
+  catch (e) { $('#banner').classList.add('show'); }
+}
+
+async function toggleKill(retried) {
+  const on = !(state && state.killswitch);
+  const res = await fetch('/api/killswitch?on=' + on, { method: 'POST', headers: { 'X-Token': localStorage.getItem('hiveToken') || '' } });
+  if (res.status === 401 && !retried) {
+    const t = prompt('Enter the dashboard token (DASH_TOKEN in your .env)');
+    if (t) { localStorage.setItem('hiveToken', t); return toggleKill(true); }
+    return;
+  }
+  if (res.status === 401) { alert('Wrong token. Check DASH_TOKEN in your .env.'); return; }
+  refresh();
+}
+$('#kill').addEventListener('click', () => toggleKill(false));
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

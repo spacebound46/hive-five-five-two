@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0F172A; font-family: 'Inter', sans-serif; color: #F8FAFC; padding: 40px; }
+    .slide-container { width: 1200px; min-height: 640px; display: flex; flex-direction: column; position: relative; }
+    .motif { position: absolute; top: 0; right: 0; font-size: 12px; color: #94A3B8; letter-spacing: 2px; text-transform: uppercase; }
+    h2 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    .divider { height: 1px; background: #14B8A6; width: 100%; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; padding: 10px; border-bottom: 1px solid #334155; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px; }
+    td { padding: 10px; border-bottom: 1px solid #334155; text-align: right; }
+    td:first-child { text-align: left; font-weight: 700; }
+    .warning { color: #F59E0B; }
+    .success { color: #14B8A6; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="motif">RESEARCH ONLY — SMALL SAMPLE</div>
+    <h2>Trade-log audit: MAE/MFE and sparse evidence</h2>
+    <div class="divider"></div>
+    <table>
+      <thead>
+        <tr>
+          <th>Asset</th>
+          <th>Trades</th>
+          <th>Win Rate</th>
+          <th>Profit Factor</th>
+          <th>Avg. PnL ($)</th>
+          <th>Avg. MAE (R)</th>
+          <th>Avg. MFE (R)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>SMH</td><td>3</td><td class="success">33.3%</td><td class="success">23.11</td><td class="success">34,082</td><td class="warning">−1.28</td><td class="success">49.27</td></tr>
+        <tr><td>QQQ</td><td>2</td><td>0.0%</td><td>0.00</td><td>−640</td><td class="warning">−1.82</td><td>1.35</td></tr>
+        <tr><td>IGV</td><td>3</td><td>0.0%</td><td>0.00</td><td>−1,340</td><td class="warning">−1.56</td><td>1.03</td></tr>
+        <tr><td>CIBR</td><td>4</td><td>0.0%</td><td>0.00</td><td>−1,021</td><td class="warning">−1.33</td><td>0.75</td></tr>
+        <tr><td>FDN</td><td>1</td><td>0.0%</td><td>0.00</td><td>−1,095</td><td class="warning">−1.22</td><td>8.03</td></tr>
+      </tbody>
+    </table>
+    <div class="mt-8 grid grid-cols-2 gap-8 text-sm leading-relaxed">
+      <div>
+        <div class="text-slate-400 uppercase tracking-wider mb-2">Excursion Analysis</div>
+        <p>Every losing trade exceeded its initial stop distance (MAE < -1.0 R), indicating that standard stop placement was insufficient for hourly volatility. The average MFE for losers was low (< 1.5 R), suggesting trades failed to develop positive momentum before stopping out.</p>
+      </div>
+      <div>
+        <div class="text-slate-400 uppercase tracking-wider mb-2">Concentration Risk</div>
+        <p class="warning">Performance is entirely dependent on a single outlier trade in SMH (Semiconductors). XLK, SOXX, and VGT generated zero trades. This high concentration makes the +11.16% portfolio return extremely fragile and likely unrepeatable in different regimes.</p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

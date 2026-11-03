@@ -1,0 +1,15 @@
+{
+  "asset": "BTC/USDT",
+  "venue": "REPLACE_WITH_READ_ONLY_DATA_SOURCE",
+  "market_type": "spot",
+  "timeframe": "1h",
+  "timezone": "UTC",
+  "signal_candle": "closed_only",
+  "entry_convention": "first_tradable_timestamp_after_signal",
+  "fees_bps": 10,
+  "slippage_bps": 5,
+  "stop_atr_multiple": 2.0,
+  "target_atr_multiple": 3.0,
+  "execution": "disabled",
+  "notes": "Configuration is for analysis and hypothetical testing only; no order routing is supported."
+}
