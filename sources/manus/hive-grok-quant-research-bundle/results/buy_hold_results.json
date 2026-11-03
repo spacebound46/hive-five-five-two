@@ -1,0 +1,12 @@
+{
+  "strategy": "Buy and hold",
+  "ticker": "QQQ",
+  "data_file": "C:\\Users\\Mr. Green\\OneDrive\\Videos\\Documents\\Manus\\2026-11-02\\WRFzhM\\qqq_2y_hourly.csv",
+  "start": "2024-10-31 13:30:00+00:00",
+  "end": "2026-10-30 19:30:00+00:00",
+  "bars": 3478,
+  "start_price": 486.9700012207031,
+  "end_price": 690.5599975585938,
+  "total_return": 0.4180750268549298,
+  "final_equity": 141807.50268549297
+}

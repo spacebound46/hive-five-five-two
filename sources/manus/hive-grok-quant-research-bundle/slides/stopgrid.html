@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0F172A; font-family: 'Inter', sans-serif; color: #F8FAFC; padding: 40px; }
+    .slide-container { width: 1200px; min-height: 640px; display: flex; flex-direction: column; position: relative; }
+    .motif { position: absolute; top: 0; right: 0; font-size: 12px; color: #94A3B8; letter-spacing: 2px; text-transform: uppercase; }
+    h2 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    .divider { height: 1px; background: #14B8A6; width: 100%; margin-bottom: 32px; }
+    .grid-container { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; padding: 8px; border-bottom: 1px solid #334155; color: #94A3B8; }
+    td { padding: 8px; border-bottom: 1px solid #334155; text-align: right; }
+    td:first-child { text-align: left; }
+    .highlight { color: #14B8A6; font-weight: 700; }
+    .warning { color: #F59E0B; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="motif">RESEARCH ONLY — SMALL SAMPLE</div>
+    <h2>Stop grid: full-sample optimism versus validation selection</h2>
+    <div class="divider"></div>
+    <div class="grid-container">
+      <div>
+        <div class="text-sm uppercase text-slate-400 mb-4 tracking-wider">Validation Grid (Daily Evaluation)</div>
+        <table>
+          <thead>
+            <tr><th>ATR Multiplier</th><th>Return</th><th>Sharpe</th><th>Trades</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1.5</td><td>+2.92%</td><td>2.81</td><td>2</td></tr>
+            <tr class="highlight"><td>2.0 (Selected)</td><td>+2.42%</td><td>2.84</td><td>2</td></tr>
+            <tr><td>2.5</td><td>+1.93%</td><td>2.83</td><td>2</td></tr>
+            <tr><td>3.0</td><td>+1.61%</td><td>2.83</td><td>2</td></tr>
+            <tr><td>3.5</td><td>+1.38%</td><td>2.83</td><td>2</td></tr>
+            <tr><td>4.0</td><td>+1.21%</td><td>2.82</td><td>2</td></tr>
+          </tbody>
+        </table>
+        <div class="mt-6 text-sm leading-relaxed">
+          <span class="text-slate-400">Decision Logic:</span> 2.0×ATR was selected based on the highest validation Sharpe ratio among positive-return candidates. 1.5×ATR showed higher raw return but slightly lower risk-adjusted performance in the validation phase.
+        </div>
+      </div>
+      <div>
+        <div class="text-sm uppercase text-slate-400 mb-4 tracking-wider">Out-of-Sample Test Result</div>
+        <div class="bg-slate-900/50 p-6 border border-slate-700">
+          <div class="text-lg mb-2">Selected Stop: <span class="text-teal-400">2.0× ATR</span></div>
+          <div class="text-3xl font-bold warning">−0.15%</div>
+          <div class="text-sm text-slate-400 mt-1">Total Return (Untouched Test Set)</div>
+          <div class="mt-6 space-y-2">
+            <div class="flex justify-between text-sm"><span>Max Drawdown</span><span class="warning">−0.37%</span></div>
+            <div class="flex justify-between text-sm"><span>Sharpe Ratio</span><span class="warning">−0.69</span></div>
+            <div class="flex justify-between text-sm"><span>Sample Trades</span><span>1</span></div>
+          </div>
+        </div>
+        <div class="mt-6 text-sm warning italic">
+          Crucial: The test result highlights the extreme sparsity of hourly signals even at a daily evaluation frequency, leading to statistically insignificant evidence for deployment.
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { background: #0F172A; font-family: 'Inter', sans-serif; color: #F8FAFC; padding: 40px; }
+    .slide-container { width: 1200px; min-height: 640px; display: flex; flex-direction: column; position: relative; }
+    .motif { position: absolute; top: 0; right: 0; font-size: 12px; color: #94A3B8; letter-spacing: 2px; text-transform: uppercase; }
+    h2 { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+    .divider { height: 1px; background: #14B8A6; width: 100%; margin-bottom: 40px; }
+    .footer { margin-top: auto; display: flex; justify-content: space-between; font-size: 14px; color: #94A3B8; }
+    .list-container { max-width: 800px; }
+    ul { list-style: none; }
+    li { margin-bottom: 24px; display: flex; align-items: flex-start; }
+    .bullet { width: 6px; height: 6px; background: #14B8A6; border-radius: 50%; margin-top: 10px; margin-right: 16px; flex-shrink: 0; }
+    .item-title { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .item-text { font-size: 16px; color: #94A3B8; line-height: 1.5; }
+    .warning-box { border: 1px solid #F59E0B; padding: 24px; background: rgba(245, 158, 11, 0.05); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="slide-container">
+    <div class="motif">RESEARCH ONLY — SMALL SAMPLE</div>
+    <h2>Conclusion: promising research signal, not deployment evidence</h2>
+    <div class="divider"></div>
+    <div class="list-container">
+      <ul>
+        <li>
+          <div class="bullet"></div>
+          <div>
+            <div class="item-title">Positive Return under Stressed Costs</div>
+            <div class="item-text">Corrected daily-frequency evaluation returned +11.16% over 24 months even with 0.15% round-trip costs, outperforming the weekly alternative.</div>
+          </div>
+        </li>
+        <li>
+          <div class="bullet"></div>
+          <div>
+            <div class="item-title">Methodological Improvements</div>
+            <div class="item-text">Chronological walk-forward validation and final-bar signal timing were successfully implemented, reducing selection and look-ahead bias.</div>
+          </div>
+        </li>
+        <li>
+          <div class="bullet"></div>
+          <div>
+            <div class="item-title">Significant Out-of-Sample Failure</div>
+            <div class="item-text">The validation-selected 2.0×ATR stop produced a negative return (-0.15%) and Sharpe (-0.69) on the untouched test period.</div>
+          </div>
+        </li>
+      </ul>
+      <div class="warning-box">
+        <div class="item-title warning">Deployment Warning</div>
+        <div class="item-text warning">Extreme sample sparsity (only 13 portfolio trades) and heavy concentration in a single outlier asset (SMH) indicate that the historical results are not statistically robust. The strategy requires significantly broader cross-sectional or longitudinal testing before deployment consideration.</div>
+      </div>
+    </div>
+    <div class="footer">
+      <div>Quantitative Research Summary</div>
+      <div>End of Report</div>
+    </div>
+  </div>
+</body>
+</html>

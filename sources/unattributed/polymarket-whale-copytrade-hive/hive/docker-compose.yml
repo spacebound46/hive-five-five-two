@@ -1,0 +1,61 @@
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  market_feed:
+    build: .
+    command: python -m agents.market_feed
+    env_file: .env
+    depends_on: [redis]
+    restart: unless-stopped
+
+  wallet_scanner:
+    build: .
+    command: python -m agents.wallet_scanner
+    env_file: .env
+    depends_on: [redis]
+    restart: unless-stopped
+
+  paper_trader:
+    build: .
+    command: python -m agents.paper_trader
+    env_file: .env
+    depends_on: [redis]
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  conviction_scorer:
+    build: .
+    command: python -m agents.conviction_scorer
+    env_file: .env
+    depends_on: [redis]
+    restart: unless-stopped
+
+  risk_agent:
+    build: .
+    command: python -m agents.risk_agent
+    env_file: .env
+    depends_on: [redis]
+    restart: unless-stopped
+
+  paper_executor:
+    build: .
+    command: python -m agents.paper_executor
+    env_file: .env
+    depends_on: [redis]
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: uvicorn dashboard.app:app --host 0.0.0.0 --port 8080
+    env_file: .env
+    depends_on: [redis]
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./data:/data:ro
+    restart: unless-stopped
