@@ -34,4 +34,27 @@ $stop.Save()
 
 Write-Host "Shortcuts are on the desktop: Hive, and Stop Hive."
 Write-Host "Desktop folder: $desktop"
+
+$programs = [Environment]::GetFolderPath('Programs')
+if ($programs -and (Test-Path -LiteralPath $programs)) {
+    $hiveMenu = $shell.CreateShortcut((Join-Path $programs 'Hive.lnk'))
+    $hiveMenu.TargetPath = $startBat
+    $hiveMenu.WorkingDirectory = $PSScriptRoot
+    $hiveMenu.WindowStyle = 1
+    $hiveMenu.Description = 'Start Hive paper trading. No real orders.'
+    $hiveMenu.Save()
+
+    $stopMenu = $shell.CreateShortcut((Join-Path $programs 'Stop Hive.lnk'))
+    $stopMenu.TargetPath = $stopBat
+    $stopMenu.WorkingDirectory = $PSScriptRoot
+    $stopMenu.WindowStyle = 1
+    $stopMenu.Description = 'Stop Hive. The paper ledger is kept.'
+    $stopMenu.Save()
+    Write-Host "Start Menu shortcuts: Hive, and Stop Hive."
+    Write-Host "Start Menu folder: $programs"
+} else {
+    Write-Host "Start Menu folder was not found. Desktop shortcuts were still written."
+}
+
 Write-Host "Hive is paper trading only. The shortcuts do not place real orders."
+Write-Host "Each shortcut opens start-hive.bat or stop-hive.bat. If start fails, that window stays open."

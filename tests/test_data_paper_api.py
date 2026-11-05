@@ -12,6 +12,7 @@ from hive.data.ccxt_feed import fetch_ohlcv, public_exchange
 from hive.data.ohlcv import load_ohlcv, resample_ohlcv
 from hive.engine.backtest import run_backtest, run_prepared
 from hive.ledger.store import Store
+from hive.data.ccxt_feed import fetch_order_book
 from hive.paper.fills import paper_fill, walk_book
 from hive.paper.runner import decide_latest, replay
 from hive.signals.stubs import NullGrok
@@ -79,6 +80,28 @@ def test_public_venue_allowlist_and_fake_pagination():
     assert "create_order" not in text
     assert "fetch_balance" not in text
     assert "XAI_API_KEY" not in text
+
+
+def test_order_book_ignores_a_third_venue_field_and_can_walk():
+    class Fake:
+        def fetch_order_book(self, symbol, limit=None):
+            return {
+                "bids": [[100.0, 2.0, 4], [99.8, 1.0, 1]],
+                "asks": [[100.2, 1.0, 2], [100.4, 3.0, 5]],
+                "timestamp": 1_000_000,
+            }
+
+    book = fetch_order_book("coinbaseexchange", "BTC/USD", exchange=Fake())
+    assert book["bids"][0] == (100.0, 2.0)
+    assert book["asks"] == [(100.2, 1.0), (100.4, 3.0)]
+    walked = walk_book([[100.2, 1.0, 2], [100.4, 3.0, 9]], 2.0)
+    assert walked[0] == pytest.approx(2.0)
+    assert walked[1] == pytest.approx(100.3)
+    fill = paper_fill("buy", 2.0, mid=100.1, book=book, now=1_000.0)
+    assert fill["ok"] is True
+    assert fill["stressed"] is False
+    assert fill["reason"] == "book_depth"
+    assert fill["price"] == pytest.approx(100.3)
 
 
 def test_book_walk_does_not_add_slippage_and_stale_books_veto():

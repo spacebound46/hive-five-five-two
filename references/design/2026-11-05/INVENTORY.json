@@ -1,0 +1,125 @@
+{
+  "archived": "2026-11-05",
+  "unique_images": 16,
+  "stored_files": 16,
+  "reference_brief": "ideas only, not verified evidence and not a build plan",
+  "public_serving": "These files are outside dashboard/public and are not frontend assets.",
+  "duplicates_not_stored_again": {
+    "decision-routing.jpg": "91e7e9c712bcc422d58f6878457965c642e5b29695a6878416077d7e4200376f",
+    "chief-flow.jpg": "036360af4441fc6dc330026c3814c574ea6e2bd42a8f3f30d30b3664844eff2e"
+  },
+  "by_sha256": {
+    "05837004c6cd43f334ce5bf08c57507f53710e0719c3cbd7afca7763643148c6": {
+      "bytes": 709074,
+      "original": "originals/01M6PVDY82JPWWFP31KDPEACKZ.jpg",
+      "aliases": [
+        "batch1/01-particle-deps-zenith.jpg"
+      ]
+    },
+    "7593212fca2d2eef8addf2424faa4bbae25b70497379900184ee1d4569a703f3": {
+      "bytes": 829086,
+      "original": "originals/01M6PVE3Z29MATP7DBMVF667GC.jpg",
+      "aliases": [
+        "batch1/02-claude-second-brain.jpg"
+      ]
+    },
+    "628f6308c6adef9de03dcf63b59cc4c593ab0abb5ac76896df49e0a53f51c34c": {
+      "bytes": 741802,
+      "original": "originals/01M6PVE9ZQA4VAVZEBFWA658HW.jpg",
+      "aliases": [
+        "batch1/03-grok-terminal-trade-a.jpg"
+      ]
+    },
+    "2cb6efac477ceb7a7632c7dc9727e0a39dbc78a34e29249577fa5e5d9723c138": {
+      "bytes": 435190,
+      "original": "originals/01M6PVEDQZ5798DC3ECSJSWZHH.jpg",
+      "aliases": [
+        "batch1/04-reaper-debt-dashboard.jpg"
+      ]
+    },
+    "130776765d43eab2286d7f7f6aa0615c45d728ef41b4b8599ed7dc48bd24a9f6": {
+      "bytes": 975876,
+      "original": "originals/01M6PVEHVFDBJB22JB3R1301HE.jpg",
+      "aliases": [
+        "batch1/05-stanford-discovery.jpg"
+      ]
+    },
+    "8d5b15aaa40d3e6e728da58447945c379293b917674c109a5d572915cc7f0133": {
+      "bytes": 681267,
+      "original": "originals/01M6PVENXYHFEXXQRW73N2KZFT.jpg",
+      "aliases": [
+        "batch1/06-grok-terminal-trade-b.jpg"
+      ]
+    },
+    "cf986f782bca5e0408cae611c74cf3abf3a3a895910423673c91f227e7619126": {
+      "bytes": 1093254,
+      "original": "originals/01M6PVHRRFVRDN1G0E6ZKC5XRZ.jpg",
+      "aliases": [
+        "batch2/01-modular-stack-action-desk.jpg"
+      ]
+    },
+    "754343aed77966825a0d3d86be9c4c42509405f58eb9ceaac912e526b88d52b9": {
+      "bytes": 533759,
+      "original": "originals/01M6PVHZ15DJM87YXR58HPMPWH.jpg",
+      "aliases": [
+        "batch2/02-kronos-forecast-fan.jpg"
+      ]
+    },
+    "90175c1f69c80012150f4aecd44eaa8977b57f6b9975599fe5437fe01c2c6189": {
+      "bytes": 724361,
+      "original": "originals/01M6PVJ2K55B1PV1T8XCWGK1PX.jpg",
+      "aliases": [
+        "batch2/03-grok-desk-orbital.jpg"
+      ]
+    },
+    "0f9d0c190da7bab0c198caf6374ae1c0f2fd3abd74f89f50977c14fc055898d6": {
+      "bytes": 635536,
+      "original": "originals/01M6PVJ72G6TPBXHBRW8SX3X7E.jpg",
+      "aliases": [
+        "batch2/04-quant-brain-decision.jpg"
+      ]
+    },
+    "5896a13973c30187a152c2149983a335fa995181e77af8eab9e4dbe760b348cf": {
+      "bytes": 680770,
+      "original": "originals/01M6PVJA1NX0NT7W2BJ9BXH5G1.jpg",
+      "aliases": [
+        "batch2/05-financial-services-research.jpg"
+      ]
+    },
+    "212d3f1251fef56cd205785c4174357cd8f907326243a3dcaf9a987100d21bca": {
+      "bytes": 499975,
+      "original": "originals/01M6PVJD7CJ95S2ZTJ5AWK22HX.jpg",
+      "aliases": [
+        "batch2/06-merged-ai-obsidian-mesh.jpg"
+      ]
+    },
+    "6d7f6f70a79060acacb5c7e657361ab66cd4edc94d2cb5e77617328470271d41": {
+      "bytes": 791264,
+      "original": "originals/01M6PVJGJE8BJMCVEP46FGG7HK.jpg",
+      "aliases": [
+        "batch2/07-hft-tradingagents-nautilus.jpg"
+      ]
+    },
+    "91e7e9c712bcc422d58f6878457965c642e5b29695a6878416077d7e4200376f": {
+      "bytes": 680219,
+      "original": "originals/01M6PVJM1N4AEXFG9SCX53XMXJ.jpg",
+      "aliases": [
+        "batch2/08-decision-routing-confidence.jpg"
+      ]
+    },
+    "5e46e6eb4b08f85822de12d20eba8400b3aa9101f89e684f31613f37433cbe6c": {
+      "bytes": 631642,
+      "original": "originals/01M6PVJTTSWKQAGBTXHDA5GN4J.jpg",
+      "aliases": [
+        "batch2/09-agent-workstations-equity.jpg"
+      ]
+    },
+    "036360af4441fc6dc330026c3814c574ea6e2bd42a8f3f30d30b3664844eff2e": {
+      "bytes": 647304,
+      "original": "originals/01M6PVK1RQEEAJW8HB1M25SC05.jpg",
+      "aliases": [
+        "batch2/10-chief-planning-dag.jpg"
+      ]
+    }
+  }
+}

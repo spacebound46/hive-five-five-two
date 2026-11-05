@@ -32,9 +32,9 @@ const CREW: readonly OwnerCell[] = [
     reason: 'Design. Not a voter. This cell never touches the consensus math.',
   },
   {
-    owner: 'jarvis',
-    name: 'Jarvis',
-    title: 'Chief',
+    owner: 'rooster',
+    name: 'Rooster',
+    title: 'Assistant',
     role: 'chief of staff',
     votes: [],
     weight: 0,
@@ -42,7 +42,7 @@ const CREW: readonly OwnerCell[] = [
     strength: 0,
     probation: false,
     crew: true,
-    reason: 'Chief of staff. Not a voter. This cell never touches the consensus math.',
+    reason: 'Assistant. Formerly Jarvis. Not a voter. This cell never touches the consensus math.',
   },
 ];
 

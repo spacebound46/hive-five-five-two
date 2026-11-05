@@ -9,9 +9,11 @@ import { EquityChart } from './EquityChart';
 import { IndicatorBoard } from './IndicatorBoard';
 import { PriceChart } from './PriceChart';
 import { Ledger, PositionsPanel, TradeTape } from './BookPanels';
+import { DecisionFlow } from './DecisionFlow';
 
 const SLIDES = [
   { id: 'hive', title: 'The hive' },
+  { id: 'flow', title: 'Decision map' },
   { id: 'markets', title: 'Markets' },
   { id: 'equity', title: 'Equity vs hold' },
   { id: 'prints', title: 'Latest prints' },
@@ -82,6 +84,9 @@ export function Showcase({ desk, cells, activeOwner, onSelect, initialSlide, dem
                   <RiskShield risk={snapshot.risk} exposure={snapshot.run?.metrics?.exposure ?? null} />
                 </div>
               </div>
+            )}
+            {slide.id === 'flow' && (
+              <DecisionFlow desk={desk} sampleFeed={demo || snapshot.meta.mode === 'demo'} />
             )}
             {slide.id === 'markets' && <PriceChart charts={desk.candles} />}
             {slide.id === 'equity' && (

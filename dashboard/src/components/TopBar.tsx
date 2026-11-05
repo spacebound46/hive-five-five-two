@@ -8,6 +8,8 @@ interface Props {
   chip: string | null;
   showcase: boolean;
   onShowcase: () => void;
+  flow: boolean;
+  onFlow: () => void;
 }
 
 function useClock(): string {
@@ -26,7 +28,7 @@ const STATUS_WORD: Record<FeedStatus, string> = {
   offline: 'ENGINE OFFLINE',
 };
 
-export function TopBar({ status, desk, chip, showcase, onShowcase }: Props) {
+export function TopBar({ status, desk, chip, showcase, onShowcase, flow, onFlow }: Props) {
   const clock = useClock();
   const run = desk?.snapshot.run;
   const bench = desk?.benchmark.benchmark;
@@ -71,6 +73,9 @@ export function TopBar({ status, desk, chip, showcase, onShowcase }: Props) {
             {asOf ? ` · data ${asOf.slice(5, 16).replace('T', ' ')}` : ''}
           </div>
         </div>
+        <button type="button" className="btn" onClick={onFlow} aria-pressed={flow}>
+          {flow ? 'Desk' : 'Flow'}
+        </button>
         <button type="button" className="btn" onClick={onShowcase} aria-pressed={showcase}>
           {showcase ? 'Exit showcase' : 'Showcase'}
         </button>

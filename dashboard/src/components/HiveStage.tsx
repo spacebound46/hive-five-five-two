@@ -94,7 +94,7 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
         <div>
           <div className="kicker">The hive</div>
           <p className="mt-1 max-w-md text-[12px] leading-snug text-mute">
-            Dashed cells are weight zero. Vibe and Jarvis are crew: they sit outside and do not vote.
+            Dashed cells are weight zero. Vibe and Rooster are crew: they sit outside and do not vote.
           </p>
         </div>
         <div className="mono text-right text-[10px] uppercase tracking-[0.16em] text-mute">

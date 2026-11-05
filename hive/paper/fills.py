@@ -17,10 +17,13 @@ def walk_book(levels: list[tuple[float, float]], qty: float) -> tuple[float, flo
         return None
     filled = 0.0
     cost = 0.0
-    for price, size in levels:
+    for level in levels:
+        if len(level) < 2:
+            continue
+        price, size = float(level[0]), float(level[1])
         if price <= 0 or size <= 0:
             continue
-        take = min(float(size), qty - filled)
+        take = min(size, qty - filled)
         if take <= 0:
             break
         cost += take * float(price)

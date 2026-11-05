@@ -20,7 +20,7 @@
  *   GET /api/v1/benchmark?run_id=
  *   GET /api/v1/snapshot?run_id=
  *   GET /api/v1/stream                         SSE, event name `snapshot`, data is a snapshot
- *   WS  /api/v1/ws                             the same snapshot on connect and every 15s
+ *   WS  /api/v1/ws                             server snapshot socket; the dashboard uses SSE instead
  *
  * Omit `run_id` to use the latest run. An unknown id is a 404.
  * Timestamps are ISO-8601. Non-finite floats arrive as null.

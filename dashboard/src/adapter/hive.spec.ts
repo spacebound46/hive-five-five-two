@@ -31,7 +31,7 @@ describe('demo desk', () => {
     expect(score.agreement).toBeCloseTo(2 / 3, 8);
     const cells = ownerCells(snapshot.votes);
     expect(cells.filter((cell) => cell.probation).map((cell) => cell.owner).sort()).toEqual(['cursor', 'grok', 'kronos']);
-    expect(cells.filter((cell) => cell.crew).map((cell) => cell.owner)).toEqual(['vibe', 'jarvis']);
+    expect(cells.filter((cell) => cell.crew).map((cell) => cell.owner)).toEqual(['vibe', 'rooster']);
     expect(cells.filter((cell) => cell.crew).every((cell) => cell.votes.length === 0 && cell.weight === 0)).toBe(true);
     expect(cells.find((cell) => cell.owner === 'cursor')?.votes).toHaveLength(7);
   });
