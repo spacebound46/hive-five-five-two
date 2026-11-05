@@ -16,6 +16,8 @@ hive serve --ledger data/ledger.sqlite
 
 That file is created the first time if it is missing. The API stays read-only. Candles come from the cache written by `hive data pull`, under `data/cache/<venue>/` (default venue `coinbaseexchange`, so `data/cache/coinbaseexchange/BTC_USD_1h.csv`). A symbol that has not been downloaded returns 404. Pass `--cache` and `--venue` if the files live somewhere else. Nothing in this process reads an exchange API key.
 
+Coinbase Exchange public candles are `1m`, `5m`, `15m`, `1h`, `6h`, and `1d`. It rejects `4h` (`Unsupported granularity`). The default download is `1h,6h,1d`. A `4h` chart in this API is a file already in the cache, or demo data. Research code can still resample 1h bars into 4h locally. If one requested size is rejected, the other sizes are still saved.
+
 CORS allows GET from any origin because the payload is a local research ledger. Do not expose the port past localhost.
 
 Every list endpoint takes an optional `run_id`. Omit it to use the latest run. An unknown id returns 404.
@@ -211,7 +213,7 @@ The killswitch is changed with `hive kill` / `hive unkill`, not with this API.
 
 `GET /api/v1/candles/BTC/USD?timeframe=1h&limit=300`
 
-`timeframe` is `1h`, `4h`, or `1d`. `limit` is the trailing bar count (1–5000, default 300). Optional `run_id` selects the ledger used for markers. Optional `venue` selects the cache folder when not in demo mode (default `coinbaseexchange`).
+`timeframe` is `1h`, `4h`, or `1d` for files this API already knows how to read. `limit` is the trailing bar count (1–5000, default 300). Optional `run_id` selects the ledger used for markers. Optional `venue` selects the cache folder when not in demo mode (default `coinbaseexchange`). Do not download `4h` from Coinbase Exchange; that venue has no 4-hour candle.
 
 Demo mode (`hive serve --demo`) synthesizes BTC, ETH, and SOL. It does not call a venue. Ledger mode reads `data/cache/<venue>/<SYMBOL>_<timeframe>.csv` from `hive data pull` and returns 404 when that file is missing. The route never places an order and never fetches on a request.
 

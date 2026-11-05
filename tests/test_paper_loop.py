@@ -179,6 +179,8 @@ def test_shell_launchers_and_live_commands():
     assert "data/ledger.sqlite" in dry.stdout
     assert "VITE_HIVE_MODE=live" in dry.stdout
     assert "does not place real orders" in dry.stdout
+    assert "1h,6h,1d" in dry.stdout
+    assert "1h,4h" not in dry.stdout
     paper = (ROOT / "hive" / "paper" / "loop.py").read_text(encoding="utf-8")
     assert "create_order" not in paper
     assert "apiKey" not in paper

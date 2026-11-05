@@ -9,7 +9,28 @@ import pandas as pd
 
 from hive.config import CRYPTO_SYMBOLS, US_VENUES
 
-_TIMEFRAME_MS = {"1h": 3_600_000, "4h": 14_400_000, "1d": 86_400_000}
+_TIMEFRAME_MS = {
+    "1m": 60_000,
+    "5m": 300_000,
+    "15m": 900_000,
+    "1h": 3_600_000,
+    "4h": 14_400_000,
+    "6h": 21_600_000,
+    "1d": 86_400_000,
+}
+
+# Native public candles. Coinbase Exchange has no 4h bar; 4h research bars
+# are resampled from 1h. Asking Coinbase for 4h raises Unsupported granularity.
+VENUE_TIMEFRAMES = {
+    "coinbaseexchange": frozenset({"1m", "5m", "15m", "1h", "6h", "1d"}),
+    "coinbase": frozenset({"1m", "5m", "15m", "1h", "6h", "1d"}),
+    "kraken": frozenset({"1m", "5m", "15m", "30m", "1h", "4h", "6h", "1d"}),
+}
+DEFAULT_PULL_TIMEFRAMES = {
+    "coinbaseexchange": ("1h", "6h", "1d"),
+    "coinbase": ("1h", "6h", "1d"),
+    "kraken": ("1h", "4h", "1d"),
+}
 
 
 def public_exchange(venue: str):
@@ -40,6 +61,69 @@ def cache_path(root: str | Path, venue: str, symbol: str, timeframe: str) -> Pat
     return Path(root) / venue.lower() / f"{safe}_{timeframe.lower()}.csv"
 
 
+def default_timeframes(venue: str) -> tuple[str, ...]:
+    return DEFAULT_PULL_TIMEFRAMES.get(venue.lower(), ("1h", "1d"))
+
+
+def filter_timeframes(venue: str, timeframes: list[str]) -> tuple[list[str], list[str]]:
+    """Split a request into bars the venue can serve and bars it cannot."""
+    allowed = VENUE_TIMEFRAMES.get(venue.lower())
+    usable: list[str] = []
+    skipped: list[str] = []
+    for timeframe in timeframes:
+        if timeframe not in _TIMEFRAME_MS:
+            skipped.append(timeframe)
+        elif allowed is not None and timeframe not in allowed:
+            skipped.append(timeframe)
+        else:
+            usable.append(timeframe)
+    return usable, skipped
+
+
+def pull_candles(
+    venue: str,
+    symbols: list[str],
+    timeframes: list[str],
+    cache: str | Path,
+    *,
+    exchange=None,
+    fetch=None,
+) -> dict:
+    """Download what the venue supports. One bad timeframe does not cancel the rest.
+
+    Returns ``{"written": [...], "errors": [...]}``. ``errors`` includes
+    skipped timeframes and per-symbol download failures.
+    """
+    loader = fetch or fetch_ohlcv
+    usable, skipped = filter_timeframes(venue, timeframes)
+    written: list[dict] = []
+    errors: list[dict] = []
+    for timeframe in skipped:
+        errors.append(
+            {
+                "symbol": None,
+                "timeframe": timeframe,
+                "error": f"{venue} does not offer {timeframe} candles",
+            }
+        )
+    for symbol in symbols:
+        for timeframe in usable:
+            try:
+                frame = loader(venue, symbol, timeframe, exchange=exchange)
+                path = save_cache(frame, cache_path(cache, venue, symbol, timeframe))
+                written.append(
+                    {
+                        "path": str(path),
+                        "rows": int(len(frame)),
+                        "symbol": symbol,
+                        "timeframe": timeframe,
+                    }
+                )
+            except Exception as exc:
+                errors.append({"symbol": symbol, "timeframe": timeframe, "error": str(exc)})
+    return {"written": written, "errors": errors}
+
+
 def fetch_ohlcv(
     venue: str,
     symbol: str,
@@ -54,7 +138,13 @@ def fetch_ohlcv(
     if symbol not in CRYPTO_SYMBOLS:
         raise ValueError(f"{symbol} is outside the BTC/ETH/SOL universe")
     if timeframe not in _TIMEFRAME_MS:
-        raise ValueError("timeframe must be 1h, 4h, or 1d")
+        raise ValueError(f"timeframe must be one of {', '.join(_TIMEFRAME_MS)}")
+    allowed = VENUE_TIMEFRAMES.get(venue.lower())
+    if allowed is not None and timeframe not in allowed:
+        raise ValueError(
+            f"{venue} does not offer {timeframe} candles "
+            f"(supported: {', '.join(sorted(allowed))})"
+        )
     client = exchange or public_exchange(venue)
     if since_ms is None:
         since_ms = int(time.time() * 1000) - 730 * 24 * 60 * 60 * 1000

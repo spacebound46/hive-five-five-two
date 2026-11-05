@@ -53,7 +53,11 @@ def main(argv: list[str] | None = None) -> int:
     pull = data_sub.add_parser("pull", help="Download public candles. No API key is read.")
     pull.add_argument("--venue", default="coinbaseexchange")
     pull.add_argument("--symbols", default=",".join(CRYPTO_SYMBOLS))
-    pull.add_argument("--timeframes", default="1h,4h")
+    pull.add_argument(
+        "--timeframes",
+        default="",
+        help="Comma-separated bars. Coinbase Exchange defaults to 1h,6h,1d (it has no 4h).",
+    )
     pull.add_argument("--cache", type=Path, default=Path("data/cache"))
 
     serve = sub.add_parser("serve", help="Read-only ledger API")
@@ -255,17 +259,20 @@ def _paper(args) -> int:
 
 
 def _pull(args) -> int:
-    from hive.data.ccxt_feed import cache_path, fetch_ohlcv, save_cache
+    from hive.data.ccxt_feed import default_timeframes, pull_candles
 
     symbols = [part.strip() for part in args.symbols.split(",") if part.strip()]
-    timeframes = [part.strip() for part in args.timeframes.split(",") if part.strip()]
-    written = []
-    for symbol in symbols:
-        for timeframe in timeframes:
-            frame = fetch_ohlcv(args.venue, symbol, timeframe)
-            path = save_cache(frame, cache_path(args.cache, args.venue, symbol, timeframe))
-            written.append({"path": str(path), "rows": int(len(frame)), "symbol": symbol, "timeframe": timeframe})
-    print(json.dumps(written, indent=2))
+    if args.timeframes.strip():
+        timeframes = [part.strip() for part in args.timeframes.split(",") if part.strip()]
+    else:
+        timeframes = list(default_timeframes(args.venue))
+    report = pull_candles(args.venue, symbols, timeframes, args.cache)
+    print(json.dumps(json_ready(report), indent=2))
+    if not report["written"]:
+        print("error: no candles were saved", flush=True)
+        return 2
+    for item in report["errors"]:
+        print(f"warning: {item.get('symbol') or args.venue} {item.get('timeframe')}: {item.get('error')}", flush=True)
     return 0
 
 

@@ -2,6 +2,8 @@
 
 Paper-only research engine for Mae's multi-AI crypto process. Backtests and paper trading go through one package, `hive/`. The engine does not place live orders and does not read exchange API keys.
 
+Hive installs on Python 3.13, 3.12, or 3.11. Python 3.14 is a last resort. Python 3.15 is not supported: a dependency has no Windows wheel there and the source build fails.
+
 To run the paper desk on your own computer, follow [docs/RUN_HIVE.md](docs/RUN_HIVE.md). On Windows, double-click `start-hive.bat`. On macOS or Linux, run `./start-hive.sh`.
 
 `backtest.py` and `strategy_backtester.py` are **deprecated**. They remain in the tree as history. Do not use them for new results: they fill on the signal bar's close and count slippage twice. The replacement is `hive backtest`.
@@ -63,7 +65,7 @@ The process binds to `127.0.0.1:8000`. Endpoint shapes are in [docs/API.md](docs
 Public candles, still with no API key:
 
 ```bash
-hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,4h
+hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,6h,1d
 hive paper --once --symbol BTC/USD --timeframe 1h --venue coinbaseexchange
 ```
 
