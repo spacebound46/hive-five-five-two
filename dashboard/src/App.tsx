@@ -12,6 +12,7 @@ import { PriceChart } from './components/PriceChart';
 import { Ledger, PositionsPanel, TradeTape } from './components/BookPanels';
 import { NarratorTicker, ledgerLines } from './components/Narrator';
 import { Showcase } from './components/Showcase';
+import { DecisionFlow } from './components/DecisionFlow';
 
 function readParams(): URLSearchParams {
   return new URLSearchParams(window.location.search);
@@ -27,6 +28,7 @@ export default function App() {
   const params = useMemo(() => readParams(), []);
   const { desk, error, status, source } = useHiveDesk({ mode: params.get('mode') ?? undefined });
   const [showcase, setShowcase] = useState(params.get('showcase') === '1');
+  const [flow, setFlow] = useState(params.get('view') === 'flow');
   const [activeOwner, setActiveOwner] = useState('manus');
   const lockedSlide = params.get('slide');
   const cells = useMemo(() => (desk ? ownerCells(desk.snapshot.votes) : []), [desk]);
@@ -48,8 +50,10 @@ export default function App() {
     writeParams((next) => {
       if (showcase) next.set('showcase', '1');
       else next.delete('showcase');
+      if (flow) next.set('view', 'flow');
+      else next.delete('view');
     });
-  }, [showcase]);
+  }, [showcase, flow]);
 
   const chip = source === 'demo' ? 'DEMO DATA' : desk?.snapshot.meta.mode === 'demo' ? 'DEMO LEDGER' : null;
   const illustrative = source === 'demo' || desk?.snapshot.meta.mode === 'demo';
@@ -65,6 +69,8 @@ export default function App() {
           chip={chip}
           showcase={showcase}
           onShowcase={() => setShowcase((current) => !current)}
+          flow={flow}
+          onFlow={() => setFlow((current) => !current)}
         />
         {!desk && <Boot error={error} status={status} />}
         {desk && showcase && (
@@ -78,7 +84,10 @@ export default function App() {
             onExit={() => setShowcase(false)}
           />
         )}
-        {desk && !showcase && (
+        {desk && !showcase && flow && (
+          <DecisionFlow desk={desk} sampleFeed={source === 'demo' || desk.snapshot.meta.mode === 'demo'} />
+        )}
+        {desk && !showcase && !flow && (
           <>
             <main className="deck" data-screen="hero">
               <div className="cell-left flex min-h-0 flex-col gap-2.5">

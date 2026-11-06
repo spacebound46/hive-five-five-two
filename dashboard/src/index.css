@@ -434,9 +434,19 @@ button {
   to { width: 100%; }
 }
 
+.flow-dash {
+  stroke-dasharray: 5 7;
+  animation: hive-flow 2.6s linear infinite;
+}
+
+.flow-paused .flow-dash {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ticker-track,
   .hive-flow,
+  .flow-dash,
   .cell-live,
   .core-ring,
   .seg-on .seg-fill {

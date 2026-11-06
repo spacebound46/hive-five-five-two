@@ -164,6 +164,7 @@ def test_launcher_files_mention_the_windows_fixes():
     assert "Test-HiveProcessAlive" in ps1
     assert "Get-HiveLogPath" in ps1
     assert "GetFolderPath('Desktop')" in shortcut
+    assert "GetFolderPath('Programs')" in shortcut
     assert "start-hive.bat" in shortcut
     assert "stop-hive.bat" in shortcut
     assert "WorkingDirectory" in shortcut

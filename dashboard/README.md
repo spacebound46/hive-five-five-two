@@ -12,7 +12,9 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. Showcase mode cycles the hive, the equity curve, the latest indicator prints, the paper book, and the run registry. Press **Showcase**, `S`, or open `/?showcase=1`. Arrows step, space pauses, Escape exits. `/?showcase=1&slide=equity` holds one frame (`hive`, `equity`, `prints`, `book`, `ledger`).
+Open http://localhost:5173. **Flow** opens the decision map: signal, consensus, risk gate, paper fill, ledger. Joins are timestamp or run-id matches. Demo motion is labeled. Press **Flow** or open `/?view=flow`.
+
+Showcase mode cycles the hive, the decision map, the equity curve, the latest indicator prints, the paper book, and the run registry. Press **Showcase**, `S`, or open `/?showcase=1`. Arrows step, space pauses, Escape exits. `/?showcase=1&slide=equity` holds one frame (`hive`, `equity`, `prints`, `book`, `ledger`).
 
 | Script | What it does |
 | --- | --- |

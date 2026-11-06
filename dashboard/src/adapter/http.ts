@@ -235,53 +235,27 @@ export function createHttpAdapter(baseUrl: string, runId?: number) {
       return fetchDesk(baseUrl, runId);
     },
     subscribe(onSnapshot: (snapshot: Snapshot) => void): () => void {
+      // Live updates use SSE at /api/v1/stream. A WebSocket handshake to
+      // /api/v1/ws was showing up as a repeated HTTP GET 404 in the API log,
+      // so the dashboard does not open that URL.
       let closed = false;
-      let socket: WebSocket | null = null;
       let source: EventSource | null = null;
-      let retry = 0;
-      let sawSocketMessage = false;
-
-      const openStream = () => {
-        if (closed || source || typeof EventSource === 'undefined') return;
-        source = new EventSource(endpoints.stream);
-        source.addEventListener('snapshot', (event) => {
-          try {
-            onSnapshot(parseSnapshot(JSON.parse((event as MessageEvent).data)));
-          } catch {
-            /* ignore a bad frame */
-          }
-        });
-      };
-
-      const connect = () => {
-        if (closed || typeof WebSocket === 'undefined') {
-          openStream();
-          return;
+      if (typeof EventSource === 'undefined') {
+        return () => {
+          closed = true;
+        };
+      }
+      source = new EventSource(endpoints.stream);
+      source.addEventListener('snapshot', (event) => {
+        if (closed) return;
+        try {
+          onSnapshot(parseSnapshot(JSON.parse((event as MessageEvent).data)));
+        } catch {
+          /* ignore a bad frame */
         }
-        socket = new WebSocket(endpoints.ws);
-        socket.onmessage = (event) => {
-          sawSocketMessage = true;
-          try {
-            onSnapshot(parseSnapshot(JSON.parse(String(event.data))));
-          } catch {
-            /* ignore a bad frame */
-          }
-        };
-        socket.onerror = () => {
-          socket?.close();
-        };
-        socket.onclose = () => {
-          if (closed) return;
-          if (!sawSocketMessage) openStream();
-          retry = window.setTimeout(connect, 4000);
-        };
-      };
-
-      connect();
+      });
       return () => {
         closed = true;
-        window.clearTimeout(retry);
-        socket?.close();
         source?.close();
       };
     },

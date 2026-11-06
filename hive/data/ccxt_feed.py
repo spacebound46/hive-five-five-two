@@ -178,6 +178,16 @@ def fetch_ohlcv(
     return frame
 
 
+def _price_size(level) -> tuple[float, float] | None:
+    """Keep price and size. Venues often add a third field, such as an order count."""
+    try:
+        if len(level) < 2:
+            return None
+        return float(level[0]), float(level[1])
+    except (TypeError, ValueError):
+        return None
+
+
 def fetch_order_book(venue: str, symbol: str, *, limit: int = 50, exchange=None) -> dict:
     """Public order book. Returns bids and asks as ``(price, size)`` lists."""
     if symbol not in CRYPTO_SYMBOLS:
@@ -185,8 +195,8 @@ def fetch_order_book(venue: str, symbol: str, *, limit: int = 50, exchange=None)
     client = exchange or public_exchange(venue)
     book = client.fetch_order_book(symbol, limit=limit)
     return {
-        "bids": [(float(price), float(size)) for price, size in book.get("bids", [])],
-        "asks": [(float(price), float(size)) for price, size in book.get("asks", [])],
+        "bids": [row for row in (_price_size(level) for level in book.get("bids") or []) if row],
+        "asks": [row for row in (_price_size(level) for level in book.get("asks") or []) if row],
         "ts": float(book.get("timestamp") or time.time() * 1000) / 1000.0,
         "symbol": symbol,
         "venue": venue,
