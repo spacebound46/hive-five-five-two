@@ -29,11 +29,15 @@ sudo apt update
 sudo apt install -y git
 ```
 
-### Python 3.11 or newer
+### Python 3.13, 3.12, or 3.11
+
+Hive does **not** use Python 3.15. If 3.15 is already installed, leave it. Install 3.13 as well. Hive looks for 3.13 first, then 3.12, then 3.11. Python 3.14 is only used if none of those are installed. Python 3.15 cannot install Hive: one of its libraries has no ready-made installer for 3.15, and building it by hand fails.
 
 1. Go to [https://www.python.org/downloads/](https://www.python.org/downloads/).
-2. Download Python 3.12 (or any 3.11 or newer).
+2. Download **Python 3.13** (3.12 or 3.11 is also fine).
 3. **Windows only:** on the first screen of the installer, check **Add python.exe to PATH**. Then click Install.
+
+If you use the `py` launcher, Hive runs `py -3.13` (then 3.12, then 3.11). It also looks for a Python installed by `uv`.
 
 Ubuntu, if you prefer the terminal:
 
@@ -67,6 +71,16 @@ cd hive-five-five-two
 
 The first time, a window will ask you to sign in to GitHub. Sign in with the account that can see this private project. If the clone says "Authentication failed" or "Repository not found", that sign-in is the thing to fix. You do not need a password stored in the project.
 
+### A desktop icon (Windows)
+
+In the Hive folder, open PowerShell and run this once:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-shortcut.ps1
+```
+
+That puts **Hive** and **Stop Hive** on your desktop. The desktop may be the normal one or the one inside OneDrive. The shortcut starts `start-hive.bat` with the Hive folder as its working folder. If start fails, the window stays open so you can read the message.
+
 ## 3. Start Hive
 
 Close any old Hive window first. Then:
@@ -91,7 +105,7 @@ chmod +x start-hive.sh stop-hive.sh kill-hive.sh unkill-hive.sh
 ./start-hive.sh
 ```
 
-The first start takes a few minutes. It installs Hive's tools, downloads public prices, and opens the desk. Later starts are faster.
+The first start takes a few minutes. It installs Hive's tools, downloads public prices, and opens the desk. Later starts are faster. Coinbase does not sell 4-hour candles, so Hive downloads 1-hour, 6-hour, and daily bars. If you start Hive when it is already running, it does not start a second copy. It just opens the dashboard.
 
 ## What you should see
 

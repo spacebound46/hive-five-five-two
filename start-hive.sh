@@ -12,15 +12,17 @@ say() { printf '%s\n' "$*"; }
 
 python_install_help() {
   cat >&2 <<'EOF'
-Python 3.11 or newer is not installed, or it is not on your PATH.
+Hive needs Python 3.13, 3.12, or 3.11. Python 3.15 cannot install Hive:
+a library it uses has no ready-made installer for 3.15 and the build fails.
 
 Install one of these, then open a new terminal and run ./start-hive.sh again.
 
-  macOS (Homebrew):  brew install python@3.12
-  macOS or Windows:  https://www.python.org/downloads/  (use 3.11 or newer)
+  macOS (Homebrew):  brew install python@3.13
+  Windows:           https://www.python.org/downloads/  (choose 3.13, 3.12, or 3.11)
   Ubuntu/Debian:     sudo apt update && sudo apt install -y python3 python3-venv python3-pip
 
-On Windows, use start-hive.bat instead of this file.
+On Windows, use start-hive.bat instead of this file. If Python 3.15 is already
+installed, install 3.13 as well. Hive will use 3.13 and leave 3.15 alone.
 EOF
 }
 
@@ -37,14 +39,31 @@ Install one of these, then open a new terminal and run ./start-hive.sh again.
 EOF
 }
 
+python_ok() {
+  # Keep this set in sync with hive/runtime.py (3.13, 3.12, 3.11, then 3.14).
+  "$1" -c 'import sys; v=sys.version_info; ok={(3,13),(3,12),(3,11),(3,14)}; raise SystemExit(0 if (v.major, v.minor) in ok else 1)' >/dev/null 2>&1
+}
+
 need_python() {
-  local candidate version
-  for candidate in python3 python; do
-    if command -v "$candidate" >/dev/null 2>&1; then
-      if "$candidate" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1; then
-        printf '%s\n' "$candidate"
+  local ver candidate found
+  for ver in 3.13 3.12 3.11 3.14; do
+    candidate="python${ver}"
+    if command -v "$candidate" >/dev/null 2>&1 && python_ok "$candidate"; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+    if command -v uv >/dev/null 2>&1; then
+      found="$(uv python find "$ver" 2>/dev/null || true)"
+      if [[ -n "$found" && -x "$found" ]] && python_ok "$found"; then
+        printf '%s\n' "$found"
         return 0
       fi
+    fi
+  done
+  for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1 && python_ok "$candidate"; then
+      printf '%s\n' "$candidate"
+      return 0
     fi
   done
   python_install_help
@@ -81,7 +100,7 @@ if [[ "$MODE" == "--dry-run" ]]; then
 Would create a Python environment in .venv and install Hive.
 Would run npm install in dashboard/ the first time.
 Would download public prices:
-  $PY -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,4h
+  $PY -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,6h,1d
 Would start, in the background:
   $PY -m hive paper --loop --symbols BTC/USD,ETH/USD,SOL/USD --timeframe 1h --venue coinbaseexchange --ledger data/ledger.sqlite
   $PY -m hive serve --ledger data/ledger.sqlite --cache data/cache --venue coinbaseexchange
@@ -99,6 +118,44 @@ if [[ "$MODE" != "" ]]; then
 fi
 
 say "Hive is paper trading only. It will not place real orders or ask for an exchange key."
+
+hive_already_running() {
+  local name pid alive=0
+  for name in paper serve dashboard; do
+    if [[ -f "$ROOT/.hive/${name}.pid" ]]; then
+      pid="$(tr -d '[:space:]' <"$ROOT/.hive/${name}.pid" 2>/dev/null || true)"
+      if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+        alive=1
+      fi
+    fi
+  done
+  [[ "$alive" -eq 1 ]] || return 1
+  "$PY" -c 'import sys,urllib.request
+try:
+    urllib.request.urlopen("http://127.0.0.1:8000/api/v1/health", timeout=2)
+except Exception:
+    sys.exit(1)' >/dev/null 2>&1
+}
+
+open_dashboard() {
+  if [[ "${HIVE_SKIP_BROWSER:-}" == "1" ]]; then
+    say "Dashboard: http://127.0.0.1:5173"
+    return 0
+  fi
+  if command -v xdg-open >/dev/null 2>&1; then
+    xdg-open "http://127.0.0.1:5173" >/dev/null 2>&1 || true
+  elif command -v open >/dev/null 2>&1; then
+    open "http://127.0.0.1:5173" >/dev/null 2>&1 || true
+  else
+    say "Open http://127.0.0.1:5173 in your browser."
+  fi
+}
+
+if hive_already_running; then
+  say "Hive is already running. Opening the dashboard."
+  open_dashboard
+  exit 0
+fi
 
 if [[ ! -x .venv/bin/python ]]; then
   if ! "$PY" -m venv .venv; then
@@ -119,7 +176,7 @@ fi
 
 if [[ "${HIVE_SKIP_PULL:-}" != "1" ]]; then
   say "Downloading public Bitcoin, Ethereum, and Solana prices..."
-  if ! python -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,4h; then
+  if ! python -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,6h,1d; then
     say "Could not download prices. Check the internet connection, then run ./start-hive.sh again."
     exit 1
   fi
@@ -190,13 +247,4 @@ say "To pause new trades: ./kill-hive.sh"
 say "To stop everything: ./stop-hive.sh"
 say "Notes are saved in the logs folder."
 
-if [[ "${HIVE_SKIP_BROWSER:-}" == "1" ]]; then
-  exit 0
-fi
-if command -v xdg-open >/dev/null 2>&1; then
-  xdg-open "http://127.0.0.1:5173" >/dev/null 2>&1 || true
-elif command -v open >/dev/null 2>&1; then
-  open "http://127.0.0.1:5173" >/dev/null 2>&1 || true
-else
-  say "Open http://127.0.0.1:5173 in your browser."
-fi
+open_dashboard

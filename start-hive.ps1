@@ -6,12 +6,15 @@ Set-Location -LiteralPath $PSScriptRoot
 function Write-PythonHelp {
     Write-Host @'
 
-Python 3.11 or newer is not installed, or it is not on your PATH.
+Hive needs Python 3.13, 3.12, or 3.11.
+Python 3.15 is not supported: a library Hive uses has no installer for it,
+and the build fails.
 
-Install Python 3.12 from:
+Install Python 3.13 from:
   https://www.python.org/downloads/
 
 On the first screen of the installer, check "Add python.exe to PATH".
+You can leave Python 3.15 installed. Hive will use 3.13.
 Then close this window, open a new PowerShell, and run:
   powershell -NoProfile -ExecutionPolicy Bypass -File .\start-hive.ps1
 
@@ -33,16 +36,54 @@ Then close this window, open a new PowerShell, and run:
 '@
 }
 
+function Test-HivePython {
+    param([string]$Exe, [string]$VersionArg)
+    # Keep this set in sync with hive/runtime.py. 3.15 is intentionally absent.
+    $check = 'import sys; v=sys.version_info; ok={(3,13),(3,12),(3,11),(3,14)}; raise SystemExit(0 if (v.major, v.minor) in ok else 1)'
+    $old = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    if ($VersionArg) {
+        & $Exe $VersionArg -c $check
+    } else {
+        & $Exe -c $check
+    }
+    $code = $LASTEXITCODE
+    $ErrorActionPreference = $old
+    return ($code -eq 0)
+}
+
 function Find-Python {
-    foreach ($name in @('py', 'python', 'python3')) {
+    # Same order as hive/runtime.py: 3.13, 3.12, 3.11, then 3.14. Never 3.15.
+    $preferred = @('3.13', '3.12', '3.11', '3.14')
+    $py = Get-Command py -ErrorAction SilentlyContinue
+    if ($py) {
+        foreach ($ver in $preferred) {
+            if (Test-HivePython -Exe 'py' -VersionArg "-$ver") {
+                return @('py', "-$ver")
+            }
+        }
+    }
+    $uv = Get-Command uv -ErrorAction SilentlyContinue
+    if ($uv) {
+        foreach ($ver in $preferred) {
+            $old = $ErrorActionPreference
+            $ErrorActionPreference = 'Continue'
+            $found = & uv python find $ver 2>$null
+            $code = $LASTEXITCODE
+            $ErrorActionPreference = $old
+            if ($code -eq 0 -and $found) {
+                $path = "$found".Trim()
+                if ((Test-Path -LiteralPath $path) -and (Test-HivePython -Exe $path -VersionArg '')) {
+                    return @($path)
+                }
+            }
+        }
+    }
+    foreach ($name in @('python3.13', 'python3.12', 'python3.11', 'python3.14', 'python', 'python3')) {
         $cmd = Get-Command $name -ErrorAction SilentlyContinue
         if (-not $cmd) { continue }
-        if ($name -eq 'py') {
-            & py -3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"
-            if ($LASTEXITCODE -eq 0) { return @('py', '-3') }
-        } else {
-            & $name -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)"
-            if ($LASTEXITCODE -eq 0) { return @($name) }
+        if (Test-HivePython -Exe $cmd.Source -VersionArg '') {
+            return @($cmd.Source)
         }
     }
     Write-PythonHelp
@@ -69,7 +110,7 @@ Test-Node
 New-Item -ItemType Directory -Force -Path logs, data, .hive | Out-Null
 
 if ($args.Count -gt 0 -and $args[0] -eq '--check') {
-    if ($pythonCmd[0] -eq 'py') { & py -3 --version } else { & $pythonCmd[0] --version }
+    if ($pythonCmd.Length -ge 2) { & $pythonCmd[0] $pythonCmd[1] --version } else { & $pythonCmd[0] --version }
     Write-Host "Node: $(node -v)"
     Write-Host "npm: $(npm -v)"
     Write-Host "Ready to install Hive."
@@ -79,7 +120,7 @@ if ($args.Count -gt 0 -and $args[0] -eq '--check') {
 if ($args.Count -gt 0 -and $args[0] -eq '--dry-run') {
     Write-Host "Would create a Python environment in .venv and install Hive."
     Write-Host "Would run npm install in dashboard\ the first time."
-    Write-Host "Would download public prices with: python -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,4h"
+    Write-Host "Would download public prices with: python -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,6h,1d"
     Write-Host "Would start, in the background:"
     Write-Host "  python -m hive paper --loop --symbols BTC/USD,ETH/USD,SOL/USD --timeframe 1h --venue coinbaseexchange --ledger data/ledger.sqlite"
     Write-Host "  python -m hive serve --ledger data/ledger.sqlite --cache data/cache --venue coinbaseexchange"
@@ -96,10 +137,43 @@ if ($args.Count -gt 0) {
 
 Write-Host "Hive is paper trading only. It will not place real orders or ask for an exchange key."
 
+function Test-HiveProcessAlive {
+    foreach ($name in @('paper', 'serve', 'dashboard')) {
+        $pidFile = Join-Path $PSScriptRoot ".hive\$name.pid"
+        if (-not (Test-Path -LiteralPath $pidFile)) { continue }
+        $raw = Get-Content -LiteralPath $pidFile -Raw -ErrorAction SilentlyContinue
+        $procId = 0
+        if (-not [int]::TryParse("$raw".Trim(), [ref]$procId)) { continue }
+        if (Get-Process -Id $procId -ErrorAction SilentlyContinue) { return $true }
+    }
+    return $false
+}
+
+function Test-HiveHealth {
+    try {
+        $request = [System.Net.HttpWebRequest]::Create('http://127.0.0.1:8000/api/v1/health')
+        $request.Timeout = 2000
+        $request.Method = 'GET'
+        $response = $request.GetResponse()
+        $response.Close()
+        return $true
+    } catch {
+        return $false
+    }
+}
+
+if ((Test-HiveProcessAlive) -and (Test-HiveHealth)) {
+    Write-Host "Hive is already running. Opening the dashboard."
+    if ($env:HIVE_SKIP_BROWSER -ne '1') {
+        Start-Process 'http://127.0.0.1:5173'
+    }
+    exit 0
+}
+
 $venvPython = Join-Path $PSScriptRoot '.venv\Scripts\python.exe'
 if (-not (Test-Path -LiteralPath $venvPython)) {
-    if ($pythonCmd.Length -eq 2) {
-        & py -3 -m venv .venv
+    if ($pythonCmd.Length -ge 2) {
+        & $pythonCmd[0] $pythonCmd[1] -m venv .venv
     } else {
         & $pythonCmd[0] -m venv .venv
     }
@@ -126,10 +200,24 @@ if (-not (Test-Path -LiteralPath $vite)) {
 
 if ($env:HIVE_SKIP_PULL -ne '1') {
     Write-Host "Downloading public Bitcoin, Ethereum, and Solana prices..."
-    & $venvPython -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,4h
+    & $venvPython -m hive data pull --venue coinbaseexchange --symbols BTC/USD,ETH/USD,SOL/USD --timeframes 1h,6h,1d
     if ($LASTEXITCODE -ne 0) {
         Write-Host "Could not download prices. Check the internet connection, then run start-hive again."
         exit 1
+    }
+}
+
+function Get-HiveLogPath {
+    param([string]$Name, [string]$Suffix)
+    $path = Join-Path $PSScriptRoot "logs\$Name$Suffix"
+    if (-not (Test-Path -LiteralPath $path)) { return $path }
+    try {
+        Remove-Item -LiteralPath $path -Force -ErrorAction Stop
+        return $path
+    } catch {
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        Write-Host "Could not replace $path because it is in use. Writing logs\$Name-$stamp$Suffix instead."
+        return (Join-Path $PSScriptRoot "logs\$Name-$stamp$Suffix")
     }
 }
 
@@ -138,10 +226,8 @@ function Start-HiveProcess {
         [string]$Name,
         [string[]]$ArgumentList
     )
-    $outLog = Join-Path $PSScriptRoot "logs\$Name.log"
-    $errLog = Join-Path $PSScriptRoot "logs\$Name.err.log"
-    if (Test-Path -LiteralPath $outLog) { Remove-Item -LiteralPath $outLog -Force }
-    if (Test-Path -LiteralPath $errLog) { Remove-Item -LiteralPath $errLog -Force }
+    $outLog = Get-HiveLogPath -Name $Name -Suffix '.log'
+    $errLog = Get-HiveLogPath -Name $Name -Suffix '.err.log'
     $proc = Start-Process -FilePath $venvPython -ArgumentList $ArgumentList -WorkingDirectory $PSScriptRoot -WindowStyle Hidden -RedirectStandardOutput $outLog -RedirectStandardError $errLog -PassThru
     Set-Content -LiteralPath (Join-Path $PSScriptRoot ".hive\$Name.pid") -Value $proc.Id
     return $proc
@@ -174,10 +260,8 @@ $env:VITE_HIVE_MODE = 'live'
 $env:VITE_HIVE_API_BASE = 'http://127.0.0.1:8000'
 $npmCmd = (Get-Command npm.cmd -ErrorAction SilentlyContinue)
 if (-not $npmCmd) { $npmCmd = Get-Command npm }
-$dashOut = Join-Path $PSScriptRoot 'logs\dashboard.log'
-$dashErr = Join-Path $PSScriptRoot 'logs\dashboard.err.log'
-if (Test-Path -LiteralPath $dashOut) { Remove-Item -LiteralPath $dashOut -Force }
-if (Test-Path -LiteralPath $dashErr) { Remove-Item -LiteralPath $dashErr -Force }
+$dashOut = Get-HiveLogPath -Name 'dashboard' -Suffix '.log'
+$dashErr = Get-HiveLogPath -Name 'dashboard' -Suffix '.err.log'
 $dash = Start-Process -FilePath $npmCmd.Source -ArgumentList @('run', 'dev', '--', '--host', '127.0.0.1', '--port', '5173') -WorkingDirectory (Join-Path $PSScriptRoot 'dashboard') -WindowStyle Hidden -RedirectStandardOutput $dashOut -RedirectStandardError $dashErr -PassThru
 Set-Content -LiteralPath (Join-Path $PSScriptRoot '.hive\dashboard.pid') -Value $dash.Id
 
