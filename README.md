@@ -10,6 +10,8 @@ To run the paper desk on your own computer, follow [docs/RUN_HIVE.md](docs/RUN_H
 
 Research notes and the preserved uploads are indexed in [docs/HIVE_REVIEW.md](docs/HIVE_REVIEW.md) and [INVENTORY.md](INVENTORY.md). `sources/` and `archive/` are read-only history.
 
+The end-to-end workflow is documented in [docs/HIVE_WORKFLOW.md](docs/HIVE_WORKFLOW.md), the platform and paper-simulation plan is in [docs/HIVE_PLATFORM_PLAN.md](docs/HIVE_PLATFORM_PLAN.md), and the dashboard requirements are in [docs/HIVE_DASHBOARD_SPEC.md](docs/HIVE_DASHBOARD_SPEC.md). Mobile handoff helpers live under [`tools/mobile/`](tools/mobile/); they do not contain credentials or share links.
+
 ## Quickstart
 
 ```bash

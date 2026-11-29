@@ -1,0 +1,7 @@
+# Mobile handoff
+
+1. Run the Windows sync helper from the repository root.
+2. Create an HTTPS share link for the synced folder using the user's own cloud-storage controls.
+3. Generate a QR code with `make_mobile_qr.py` and the share URL.
+
+No share URL, token, password, or credential belongs in this repository.
