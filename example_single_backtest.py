@@ -13,7 +13,7 @@ Usage:
     python example_single_backtest.py [csv_path] [--no-ai]
 
 Example:
-    python example_single_backtest.py ./data/BTC_USDT_5min.csv
+    python example_single_backtest.py data/cache/coinbaseexchange/BTC_USD_1h.csv
     python example_single_backtest.py --no-ai
 """
 

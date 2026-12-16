@@ -15,6 +15,7 @@ from hive.config import StrategyConfig
 from hive.engine.backtest import BacktestResult, run_backtest
 from hive.engine.sizing import size_position
 from hive.paper.fills import paper_fill
+from hive.signals.kronos_voter import kronos_vote_record
 from hive.signals.prepare import prepare
 
 
@@ -42,6 +43,8 @@ def decide_latest(
     signal = prepared.iloc[-1]
     signal_ts = pd.Timestamp(prepared.index[-1]).isoformat()
     votes = _latest_vote_summary(prepared)
+    votes = [row for row in votes if row.get("voter") != "kronos"]
+    votes.append(kronos_vote_record(frame))
     if position:
         exit_now, exit_reason = _exit_live(signal, position, book)
         if exit_now:

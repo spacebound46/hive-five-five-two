@@ -49,6 +49,8 @@ Wire types live in [`src/types/hive.ts`](src/types/hive.ts) and follow [docs/API
 - Risk shield: killswitch, daily-loss halt, and the 3% halt limit. Nothing on this page can arm or clear them.
 - Equity against the buy-and-hold marks stored on each row. The benchmark block is shown even when some of its fields are null.
 - Candlesticks for BTC, ETH, and SOL from `GET /api/v1/candles/{symbol}`, with EMA50/200, ATR stop, VWAP, Bollinger/Keltner, Supertrend, and RSI/MACD/ADX panes. Entries and exits are the ledger markers. Latest prints stay on the desk.
-- Vibe (Look) and Jarvis (chief of staff) sit outside the ring as crew. They are not votes and do not move the gauge.
+- Vibe (Look) and Rooster (Jarvis, chief of staff) sit outside the ring as crew. They are not votes and do not move the gauge.
+- Kronos and Grok are labeled stubs at weight zero. They are not live connections.
 - Filled paper orders, closed trades, open positions, and the run registry with in-sample and out-of-sample badges.
 - A ledger tape of vote reasons. In demo mode it is labeled DEMO DATA.
+- Below the desk, the research workflow from `docs/HIVE_DASHBOARD_SPEC.md`: safety header (run id, completed bar, UTC, data source, no-orders notice), portfolio and risk, the ETF and crypto universe, correlation and changes since the prior run, the agent room, the audit trail, the architecture lab, the methodology panel, and the research-only footer. Missing inputs stay blank. They are not filled with a flat signal.

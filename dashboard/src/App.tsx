@@ -13,6 +13,7 @@ import { Ledger, PositionsPanel, TradeTape } from './components/BookPanels';
 import { NarratorTicker, ledgerLines } from './components/Narrator';
 import { Showcase } from './components/Showcase';
 import { DecisionFlow } from './components/DecisionFlow';
+import { ResearchFooter, ResearchSurface } from './components/ResearchSurface';
 
 function readParams(): URLSearchParams {
   return new URLSearchParams(window.location.search);
@@ -72,6 +73,7 @@ export default function App() {
           flow={flow}
           onFlow={() => setFlow((current) => !current)}
         />
+        <div className="stage-scroll">
         {!desk && <Boot error={error} status={status} />}
         {desk && showcase && (
           <Showcase
@@ -123,8 +125,11 @@ export default function App() {
               </div>
             </main>
             <NarratorTicker lines={ledgerLines(desk)} demo={source === 'demo'} />
+            <ResearchSurface desk={desk} illustrative={Boolean(illustrative)} />
           </>
         )}
+        <ResearchFooter />
+        </div>
       </div>
     </>
   );

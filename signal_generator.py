@@ -878,13 +878,40 @@ class SignalGenerator:
     def get_consensus_trade_type(self, batch: SignalBatch) -> str:
         """
         Get the consensus trade type from a signal batch.
-        
+
+        A BUY label is routed through ``execute_buy_trade``, which logs the
+        intent and does not place an order.
+
         Args:
             batch: SignalBatch to analyze
-            
+
         Returns:
             Trade type string ('BUY', 'SELL', 'HOLD')
         """
         if batch.consensus_signal:
-            return self.signal_to_trade_type(batch.consensus_signal)
+            label = self.signal_to_trade_type(batch.consensus_signal)
+            if label == 'BUY':
+                execute_buy_trade(batch.consensus_signal)
+            return label
         return 'HOLD'
+
+
+def execute_buy_trade(signal: Signal, **context: Any) -> Dict[str, Any]:
+    """Log a buy intent. This function does not place an order.
+
+    Hive is paper-only. The returned record is the whole route: nothing is
+    sent to an exchange, a broker, or a prediction market, and no API key is
+    read.
+    """
+    record = {
+        'executed': False,
+        'routed': 'log_only',
+        'live_order': False,
+        'venue': None,
+        'signal_type': signal.signal_type.value if signal is not None else None,
+        'strength': None if signal is None else signal.strength,
+        'confidence': None if signal is None else signal.confidence,
+        'note': 'paper research log only; no exchange or broker route',
+        'context_keys': sorted(str(key) for key in context),
+    }
+    return record

@@ -13,7 +13,7 @@ Usage:
     python example_signals.py [csv_path] [--no-ai]
 
 Example:
-    python example_signals.py ./data/BTC_USDT_5min.csv
+    python example_signals.py data/cache/coinbaseexchange/BTC_USD_1h.csv
     python example_signals.py --no-ai
 """
 

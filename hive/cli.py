@@ -148,6 +148,15 @@ def _configs(args):
     return configs
 
 
+def _attach_kronos(cfg):
+    """Log the signal generator. Weight stays 0 inside the engine."""
+    if cfg.kronos_model is None and cfg.profile != "manus_sma":
+        from hive.signals.kronos_voter import KronosSignalVoter
+
+        cfg.kronos_model = KronosSignalVoter()
+    return cfg
+
+
 def _backtest(args) -> int:
     frame = _load(args)
     digest = file_sha256(args.csv)
@@ -155,6 +164,8 @@ def _backtest(args) -> int:
     reports = []
     for cfg in _configs(args):
         cfg.record_votes = store is not None
+        if store is not None:
+            _attach_kronos(cfg)
         result = run_backtest(frame, cfg)
         if store is not None:
             store.save_backtest(result, kind="backtest", split="full", data_sha256=digest)
@@ -220,6 +231,7 @@ def _paper(args) -> int:
             record_votes=True,
             killswitch=store.killswitch(),
         )
+        _attach_kronos(cfg)
         result = replay(frame, cfg)
         store.save_backtest(
             result,

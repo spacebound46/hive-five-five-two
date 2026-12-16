@@ -71,7 +71,13 @@ export function ConsensusGauge({ consensus, cell }: Props) {
               <div className="text-[11px] uppercase tracking-[0.16em] text-mute">{cell.role}</div>
             </div>
             <div className="mono text-right text-[11px] text-gold">
-              {cell.probation ? 'ON PROBATION · w 0' : `weight ${cell.weight.toFixed(2)}`}
+              {cell.crew
+                ? 'CREW · NOT A VOTE'
+                : cell.owner === 'kronos' || cell.owner === 'grok'
+                  ? 'STUB · WEIGHT 0 · NOT CONNECTED'
+                  : cell.probation
+                    ? 'WEIGHT 0 · OUT OF THE GATE'
+                    : `weight ${cell.weight.toFixed(2)}`}
             </div>
           </div>
           <p className="mt-2 text-[13px] leading-snug text-paper/90">{cell.reason}</p>

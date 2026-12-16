@@ -94,7 +94,7 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
         <div>
           <div className="kicker">The hive</div>
           <p className="mt-1 max-w-md text-[12px] leading-snug text-mute">
-            Dashed cells are weight zero. Vibe and Rooster are crew: they sit outside and do not vote.
+            Dashed cells are weight zero. Kronos and Grok are stubs, not live connections. Vibe and Rooster (Jarvis) are crew: they sit outside and do not vote.
           </p>
         </div>
         <div className="mono text-right text-[10px] uppercase tracking-[0.16em] text-mute">
@@ -158,7 +158,8 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
               const angle = -Math.PI / 2 + (index * 2 * Math.PI) / voters.length;
               const x = centerX + ring.rx * Math.cos(angle);
               const y = centerY + ring.ry * Math.sin(angle);
-              const color = voteColor(cell.direction, cell.probation);
+              const stub = cell.owner === 'kronos' || cell.owner === 'grok';
+              const color = voteColor(cell.direction, cell.probation || stub);
               const active = cell.owner === activeOwner;
               const live = cell.owner === pulsing || active;
               const nameSize = Math.max(12, ring.cellR * 0.22);
@@ -171,7 +172,7 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
                   className={live && !reduce ? 'cell-live' : undefined}
                   style={{ cursor: 'pointer' }}
                   aria-pressed={active}
-                  aria-label={`${cell.name}, ${cell.role}, ${cell.probation ? 'on probation' : cell.direction}, weight ${cell.weight}`}
+                  aria-label={stub ? `${cell.name}, stub, weight 0, not a live connection` : `${cell.name}, ${cell.role}, ${cell.probation ? 'weight zero' : cell.direction}, weight ${cell.weight}`}
                   onMouseEnter={() => onSelect(cell.owner)}
                   onFocus={() => onSelect(cell.owner)}
                   onClick={() => onSelect(cell.owner)}
@@ -197,10 +198,10 @@ export function HiveStage({ cells, consensus, activeOwner, onSelect }: Props) {
                     {cell.title.toUpperCase()}
                   </text>
                   <text x={x} y={y + ring.cellR * 0.18} textAnchor="middle" fill={color} fontFamily="JetBrains Mono, monospace" fontSize={small + 1}>
-                    {cell.probation ? 'WEIGHT 0' : `${cell.direction.toUpperCase()} · ${cell.weight.toFixed(0)}`}
+                    {stub ? 'STUB · W 0' : cell.probation ? 'WEIGHT 0' : `${cell.direction.toUpperCase()} · ${cell.weight.toFixed(0)}`}
                   </text>
-                  <text x={x} y={y + ring.cellR * 0.42} textAnchor="middle" fill={cell.probation ? '#e7b15a' : '#a89a88'} fontFamily="JetBrains Mono, monospace" fontSize={small}>
-                    {cell.probation ? 'PROBATION' : `${cell.votes.length} signal${cell.votes.length === 1 ? '' : 's'}`}
+                  <text x={x} y={y + ring.cellR * 0.42} textAnchor="middle" fill={cell.probation || stub ? '#e7b15a' : '#a89a88'} fontFamily="JetBrains Mono, monospace" fontSize={small}>
+                    {stub ? 'NOT LIVE' : cell.probation ? 'WEIGHT 0' : `${cell.votes.length} signal${cell.votes.length === 1 ? '' : 's'}`}
                   </text>
                 </g>
               );

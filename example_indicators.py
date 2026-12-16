@@ -13,8 +13,8 @@ Usage:
     python example_indicators.py [csv_path] [--no-ai]
 
 Example:
-    python example_indicators.py ./data/BTC_USDT_5min.csv
-    python example_indicators.py ./data/ETH_USDT_1h.csv --no-ai
+    python example_indicators.py data/cache/coinbaseexchange/BTC_USD_1h.csv
+    python example_indicators.py data/cache/kraken/ETH_USD_1h.csv --no-ai
 """
 
 import sys

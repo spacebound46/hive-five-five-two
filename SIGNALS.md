@@ -66,7 +66,7 @@ import pandas as pd
 from signal_generator import SignalGenerator, SignalConfig
 
 # Load your data
-df = pd.read_csv('data/BTC_USDT_5min.csv')
+df = pd.read_csv('data/cache/coinbaseexchange/BTC_USD_1h.csv')
 df['timestamps'] = pd.to_datetime(df['timestamps'])
 df = df.set_index('timestamps')
 
@@ -400,7 +400,7 @@ Run the example script to see all features in action:
 python example_signals.py
 
 # With your own CSV file
-python example_signals.py ./data/BTC_USDT_5min.csv
+python example_signals.py data/cache/coinbaseexchange/BTC_USD_1h.csv
 ```
 
 ## Output

@@ -76,8 +76,8 @@ def seed_demo(store: Store) -> int:
             ("stoch_rsi", "cursor", "engine", "flat", 0.0, 0.0, "weight 0 until validated", 0),
             ("obv", "cursor", "engine", "long", 0.0, 1.0, "weight 0 until validated", 0),
             ("vwap", "cursor", "engine", "long", 0.0, 1.0, "weight 0 until validated", 0),
-            ("kronos", "kronos", "forecaster", "flat", 0.0, 0.0, "stub; weight 0 until validated", 0),
-            ("grok_sentiment", "grok", "narrator", "flat", 0.0, 0.0, "stub; logged only", 0),
+            ("kronos", "kronos", "forecaster", "flat", 0.0, 0.0, "stub; weight 0; consensus=neutral; strength=0.00; confidence=0.00; not a live connection", 0),
+            ("grok_sentiment", "grok", "narrator", "flat", 0.0, 0.0, "stub; weight 0; logged only; not a live connection", 0),
         ]
         conn.executemany(
             """INSERT INTO votes (run_id, ts, symbol, voter, owner, role, direction, weight, strength, reason, participates)

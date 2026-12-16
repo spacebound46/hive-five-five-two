@@ -33,8 +33,11 @@ export function TopBar({ status, desk, chip, showcase, onShowcase, flow, onFlow 
   const run = desk?.snapshot.run;
   const bench = desk?.benchmark.benchmark;
   const asOf = desk?.snapshot.consensus?.ts ?? desk?.snapshot.equity.at(-1)?.ts ?? null;
+  const sourceName = desk?.candles['BTC/USD']?.source ?? run?.venue ?? 'not loaded';
+  const venue = run?.venue ?? desk?.candles['BTC/USD']?.venue ?? 'not loaded';
   return (
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pb-1 pt-3">
+    <header data-section="header-safety">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 pb-1 pt-3">
       <div className="flex items-center gap-2">
         <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true">
           <polygon points="16,2 29,9.5 29,22.5 16,30 3,22.5 3,9.5" fill="none" stroke="#e7b15a" strokeWidth="1.6" />
@@ -45,9 +48,9 @@ export function TopBar({ status, desk, chip, showcase, onShowcase, flow, onFlow 
           <div className="text-[10px] uppercase tracking-[0.18em] text-mute">Paper research</div>
         </div>
       </div>
-      <div className="paper-badge" title="There are no live orders in this interface">
+      <div className="paper-badge" title="No exchange, broker, or prediction-market orders are placed">
         <i />
-        PAPER TRADING
+        PAPER ONLY
       </div>
       {chip && (
         <div className="demo-chip" title="These rows are a seeded ledger, not a result.">
@@ -79,6 +82,14 @@ export function TopBar({ status, desk, chip, showcase, onShowcase, flow, onFlow 
         <button type="button" className="btn" onClick={onShowcase} aria-pressed={showcase}>
           {showcase ? 'Exit showcase' : 'Showcase'}
         </button>
+      </div>
+      </div>
+      <div className="safety-strip">
+        <span>Run {run?.id ?? '—'}</span>
+        <span>Completed bar {asOf ? `${asOf} UTC` : '—'}</span>
+        <span>Timezone UTC</span>
+        <span>Data {venue} · {sourceName}</span>
+        <span>No exchange, broker, or prediction-market orders are placed.</span>
       </div>
     </header>
   );

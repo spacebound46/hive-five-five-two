@@ -1,0 +1,265 @@
+{
+  "paper_only": true,
+  "weight": 0.0,
+  "weight_changed": false,
+  "model_installed": false,
+  "forecast": "causal drift from completed bars only; the Kronos model package was not installed",
+  "proposal_recorded": false,
+  "symbols": {
+    "BTC/USD": {
+      "base": {
+        "symbol": "BTC/USD",
+        "cost_name": "base",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.1344080030452509,
+          "signal_trades": 275,
+          "signal_max_drawdown": -0.14065802393596882,
+          "signal_sharpe": -1.5179297465320485,
+          "signal_final_equity": 86559.1996954749,
+          "baseline_total_return": -0.008481966748316583,
+          "baseline_trades": 39,
+          "baseline_max_drawdown": -0.022965356769944933,
+          "engine_buy_hold_price_return_includes_warmup": -0.38722488664335375,
+          "slice_buy_hold_price_return": -0.5001023391579087,
+          "slice_buy_hold_net_return": -0.5006766413562194,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.04988204095113091,
+          "signal_trades": 122,
+          "signal_max_drawdown": -0.07980182559816495,
+          "signal_sharpe": -0.7428468137708796,
+          "signal_final_equity": 95011.79590488691,
+          "baseline_total_return": -0.0057131628741775575,
+          "baseline_trades": 34,
+          "baseline_max_drawdown": -0.01908086397838471,
+          "engine_buy_hold_price_return_includes_warmup": -0.586516428270125,
+          "slice_buy_hold_price_return": -0.3251024827786988,
+          "slice_buy_hold_net_return": -0.32590229952602257,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 3.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "stressed": {
+        "symbol": "BTC/USD",
+        "cost_name": "stressed",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.2509498176490287,
+          "signal_trades": 275,
+          "signal_max_drawdown": -0.25303142319678007,
+          "signal_sharpe": -3.331796647742107,
+          "signal_final_equity": 74905.01823509713,
+          "baseline_total_return": -0.028214363931539976,
+          "baseline_trades": 39,
+          "baseline_max_drawdown": -0.03297087623261197,
+          "engine_buy_hold_price_return_includes_warmup": -0.38722488664335375,
+          "slice_buy_hold_price_return": -0.5001023391579087,
+          "slice_buy_hold_net_return": -0.5016742904543383,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.11125709095208391,
+          "signal_trades": 122,
+          "signal_max_drawdown": -0.11328568999666533,
+          "signal_sharpe": -1.9052181935714432,
+          "signal_final_equity": 88874.2909047916,
+          "baseline_total_return": -0.026305609352572645,
+          "baseline_trades": 34,
+          "baseline_max_drawdown": -0.02799853552460918,
+          "engine_buy_hold_price_return_includes_warmup": -0.586516428270125,
+          "slice_buy_hold_price_return": -0.3251024827786988,
+          "slice_buy_hold_net_return": -0.32724914811878325,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 3.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "proposal": {
+        "supported": false,
+        "note": "base signal -0.049882 vs baseline -0.005713 vs buy-and-hold -0.325102; stressed signal -0.111257 vs baseline -0.026306 vs buy-and-hold -0.325102",
+        "weight_applied": 0.0
+      }
+    },
+    "ETH/USD": {
+      "base": {
+        "symbol": "ETH/USD",
+        "cost_name": "base",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.13580959202558573,
+          "signal_trades": 346,
+          "signal_max_drawdown": -0.14532131878421262,
+          "signal_sharpe": -1.1907239720189247,
+          "signal_final_equity": 86419.04079744143,
+          "baseline_total_return": 0.015862893911866127,
+          "baseline_trades": 29,
+          "baseline_max_drawdown": -0.019917529770692277,
+          "engine_buy_hold_price_return_includes_warmup": -0.5624471391260997,
+          "slice_buy_hold_price_return": -0.5411461337495335,
+          "slice_buy_hold_net_return": -0.5412389697845004,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.051973784618174146,
+          "signal_trades": 159,
+          "signal_max_drawdown": -0.1005409633127462,
+          "signal_sharpe": -0.6068695180823295,
+          "signal_final_equity": 94802.62153818259,
+          "baseline_total_return": -0.01853510304796102,
+          "baseline_trades": 42,
+          "baseline_max_drawdown": -0.02441843829676138,
+          "engine_buy_hold_price_return_includes_warmup": -0.6645724872947882,
+          "slice_buy_hold_price_return": -0.2365215034945295,
+          "slice_buy_hold_net_return": -0.23409357585595147,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 2.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "stressed": {
+        "symbol": "ETH/USD",
+        "cost_name": "stressed",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.26336282459742755,
+          "signal_trades": 346,
+          "signal_max_drawdown": -0.26537946037582394,
+          "signal_sharpe": -2.7339013842413027,
+          "signal_final_equity": 73663.71754025725,
+          "baseline_total_return": -0.0014494327815883778,
+          "baseline_trades": 29,
+          "baseline_max_drawdown": -0.02292976831384752,
+          "engine_buy_hold_price_return_includes_warmup": -0.5624471391260997,
+          "slice_buy_hold_price_return": -0.5411461337495335,
+          "slice_buy_hold_net_return": -0.5421555752669471,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.12486297479472475,
+          "signal_trades": 159,
+          "signal_max_drawdown": -0.1272587711174713,
+          "signal_sharpe": -1.700435795788769,
+          "signal_final_equity": 87513.70252052753,
+          "baseline_total_return": -0.0438874278063085,
+          "baseline_trades": 42,
+          "baseline_max_drawdown": -0.0438874278063085,
+          "engine_buy_hold_price_return_includes_warmup": -0.6645724872947882,
+          "slice_buy_hold_price_return": -0.2365215034945295,
+          "slice_buy_hold_net_return": -0.23562385846753653,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 2.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "proposal": {
+        "supported": false,
+        "note": "base signal -0.051974 vs baseline -0.018535 vs buy-and-hold -0.236522; stressed signal -0.124863 vs baseline -0.043887 vs buy-and-hold -0.236522",
+        "weight_applied": 0.0
+      }
+    },
+    "SOL/USD": {
+      "base": {
+        "symbol": "SOL/USD",
+        "cost_name": "base",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.15989375013484064,
+          "signal_trades": 410,
+          "signal_max_drawdown": -0.16297254892742719,
+          "signal_sharpe": -1.481576276446221,
+          "signal_final_equity": 84010.62498651593,
+          "baseline_total_return": 0.014479494817064564,
+          "baseline_trades": 34,
+          "baseline_max_drawdown": -0.014908015768435923,
+          "engine_buy_hold_price_return_includes_warmup": -0.6683795191778308,
+          "slice_buy_hold_price_return": -0.5805295950155763,
+          "slice_buy_hold_net_return": -0.5786187883172519,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.07285310966909053,
+          "signal_trades": 211,
+          "signal_max_drawdown": -0.09767793449948825,
+          "signal_sharpe": -0.8704508687294986,
+          "signal_final_equity": 92714.68903309095,
+          "baseline_total_return": 0.032730626502398996,
+          "baseline_trades": 32,
+          "baseline_max_drawdown": -0.01561390483753744,
+          "engine_buy_hold_price_return_includes_warmup": -0.7528904386125894,
+          "slice_buy_hold_price_return": -0.2566933480540987,
+          "slice_buy_hold_net_return": -0.2554840608859814,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 3.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "stressed": {
+        "symbol": "SOL/USD",
+        "cost_name": "stressed",
+        "bars": 17519,
+        "first": "2024-12-16T22:00:00+00:00",
+        "last": "2026-12-16T20:00:00+00:00",
+        "model_installed": false,
+        "forecast_source": "causal_drift_fallback",
+        "validation": {
+          "signal_total_return": -0.29501288649938795,
+          "signal_trades": 411,
+          "signal_max_drawdown": -0.2955617235597975,
+          "signal_sharpe": -3.1933301382086556,
+          "signal_final_equity": 70498.7113500612,
+          "baseline_total_return": 0.0007697262085015755,
+          "baseline_trades": 34,
+          "baseline_max_drawdown": -0.016574295257833827,
+          "engine_buy_hold_price_return_includes_warmup": -0.6683795191778308,
+          "slice_buy_hold_price_return": -0.5805295950155763,
+          "slice_buy_hold_net_return": -0.579460708845347,
+          "entry_start": "2025-12-16T20:00:00+00:00"
+        },
+        "test": {
+          "signal_total_return": -0.15819945638165145,
+          "signal_trades": 212,
+          "signal_max_drawdown": -0.1706554727156001,
+          "signal_sharpe": -2.129392622735685,
+          "signal_final_equity": 84180.05436183486,
+          "baseline_total_return": 0.017366089508678018,
+          "baseline_trades": 32,
+          "baseline_max_drawdown": -0.01981471116746747,
+          "engine_buy_hold_price_return_includes_warmup": -0.7528904386125894,
+          "slice_buy_hold_price_return": -0.2566933480540987,
+          "slice_buy_hold_net_return": -0.2569716052644577,
+          "entry_start": "2026-06-17T09:00:00+00:00"
+        },
+        "baseline_chosen_stop": 3.0,
+        "baseline_selection_note": "selected on train Sharpe with at least the minimum trade count"
+      },
+      "proposal": {
+        "supported": false,
+        "note": "base signal -0.072853 vs baseline 0.032731 vs buy-and-hold -0.256693; stressed signal -0.158199 vs baseline 0.017366 vs buy-and-hold -0.256693",
+        "weight_applied": 0.0
+      }
+    }
+  }
+}

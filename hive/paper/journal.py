@@ -265,16 +265,24 @@ def _votes_and_consensus(store: Store, run_id: int, symbol: str, signal_ts: str,
             continue
         is_long = bool(item.get("long"))
         weight = _CORE_WEIGHT.get(voter, 0.0)
+        if voter not in _CORE_WEIGHT:
+            weight = 0.0
         if weight:
             total += weight
             if is_long:
                 long_weight += weight
+        strength = item.get("strength", 1.0 if is_long else 0.0)
+        try:
+            strength = float(strength)
+        except (TypeError, ValueError):
+            strength = 0.0
+        reason = str(item.get("reason") or "paper vote")
         owner = VOTER_OWNERS[voter]
         rows.append(
             (
                 run_id, signal_ts, symbol, voter, owner, AI_ROLES[owner],
-                "long" if is_long else "flat", weight, 1.0 if is_long else 0.0,
-                "paper vote", 1 if weight else 0,
+                "long" if is_long else "flat", weight, strength,
+                reason, 1 if weight else 0,
             )
         )
     agreement = (long_weight / total) if total else float(decision.get("agreement") or 0.0)

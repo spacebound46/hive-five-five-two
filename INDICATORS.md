@@ -64,7 +64,7 @@ import pandas as pd
 from indicators import TechnicalIndicators, IndicatorConfig
 
 # Load your OHLCV data
-df = pd.read_csv('data/BTC_USDT_5min.csv')
+df = pd.read_csv('data/cache/coinbaseexchange/BTC_USD_1h.csv')
 df['timestamps'] = pd.to_datetime(df['timestamps'])
 df = df.set_index('timestamps')
 
@@ -242,7 +242,7 @@ Run the example script to see all features in action:
 python example_indicators.py
 
 # With your own CSV file
-python example_indicators.py ./data/BTC_USDT_5min.csv
+python example_indicators.py data/cache/coinbaseexchange/BTC_USD_1h.csv
 
 # Without AI indicators
 python example_indicators.py --no-ai

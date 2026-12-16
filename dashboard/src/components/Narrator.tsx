@@ -9,10 +9,11 @@ interface Line {
 export function ledgerLines(desk: HiveDesk): Line[] {
   const lines: Line[] = [];
   for (const vote of desk.snapshot.votes) {
-    if (vote.owner === 'grok' || vote.weight > 0) {
+    if (vote.owner === 'grok' || vote.owner === 'kronos' || vote.weight > 0) {
+      const stub = vote.owner === 'grok' || vote.owner === 'kronos';
       lines.push({
         id: `vote-${vote.id}`,
-        text: `${vote.voter} · ${vote.owner} · ${vote.reason}`,
+        text: `${stub ? 'stub · weight 0 · ' : ''}${vote.voter} · ${vote.owner} · ${vote.reason}`,
         tone: vote.weight === 0 ? 'caution' : 'calm',
       });
     }
